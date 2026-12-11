@@ -40,7 +40,7 @@ const CRY = { rodent: "growl", canine: "growl", bear: "growl", feline: "growl", 
 const cryOf = K => CRY[K.shape || PLAN[K.glyph]] || "squelch";   // the rest (jellies, moulds, worms, eyes, wisps...) squelch
 let keySet = store.get("keymap", "modern");
 // Options in the menu (phase 10); the looks are classes on the page, so the styles in head.html do the work.
-const OPTIONS = { autopickup: "Pick up what you walk over", cbsafe: "Status colours for colour blindness", bigtext: "Larger text", calm: "Reduce motion (no shaking or hit pauses)" };
+const OPTIONS = { autopickup: "Pick up what you walk over", cbsafe: "Status colours for colour blindness", bigtext: "Larger text", calm: "Reduce motion (no shaking or hit pauses)", haggle: "Haggle over prices in shops", more: "-more- when a turn has more messages than fit" };
 const opt = k => store.get(k) === "1";
 function setOpt(k, on){ store.set(k, on ? "1" : "0"); document.body.classList.toggle(k, on); }
 for (const k of Object.keys(OPTIONS)) document.body.classList.toggle(k, opt(k));
@@ -107,8 +107,8 @@ const infra = () => player.t.blind ? 0 : race().infra + player.bonus.infra;
 // them. Stairs lead to stairs: going down you arrive on a way back up, going up on a way back down, on a kept level the
 // very stairs you left it by. Falling (a trapdoor, a deep descent, recall) lands you anywhere.
 let levels = {};
-function newLevel(d, stairs = false){
-  const from = depth; fxIris();
+function newLevel(d, stairs = false, fresh = false){
+  const from = depth; fxIris(!fresh);
   if (from > 0 && L && !L.town) keepLevel(levels, from, keepOf(L, mem, mons.filter(m => m !== player), floor, player.turns, idx(player.x, player.y)));
   depth = d; player.maxDepth = Math.max(player.maxDepth, d);
   let back = null;
@@ -386,12 +386,16 @@ function kill(m, name, delay = 0){
   mons.splice(mons.indexOf(m), 1); player.kills++; player.slain[m.K.id] = (player.slain[m.K.id] || 0) + 1; lore(m.K).kills++; saveLore();
   if (target === m) target = null;
   gainExp(m.K.exp * m.K.depth / player.lvl);
+  if (m.K.boss){ player.won = true; say("The darkness shudders and comes apart. Morrowgloom is no more, and the deep grows a little lighter."); say("You have won! The dungeon goes on below, if you wish to keep delving."); }
+  remains(m, delay);
+}
+// What a dead monster leaves: its drops, what it carried, and a burst of bits.
+function remains(m, delay = 0){
   const at = idx(m.x, m.y), K = m.K;
   if (K.drop && rng.chance(K.drop)) dropAt(at, rng.chance(0.6) ? { k: "gold", n: rng.range(5, 20) * Math.max(1, depth) } : loot(depth));
   for (let k = 0; k < (K.dropGood || 0); k++) dropAt(at, goodLoot(depth + 5));
   for (const it of m.carry || []) dropAt(at, it);
   if (m.gold) dropAt(at, { k: "gold", n: m.gold });
-  if (K.boss){ player.won = true; say("The darkness shudders and comes apart. Morrowgloom is no more, and the deep grows a little lighter."); say("You have won! The dungeon goes on below, if you wish to keep delving."); }
   const { x, y } = m;
   later.push({ t: delay, fn: () => burst(x, y, m.K.rgb, K.size ? 16 : 7) });
 }
@@ -498,6 +502,34 @@ function tunnelKey(){
   aiming = (tx, ty) => { const x = player.x + Math.sign(tx - player.x), y = player.y + Math.sign(ty - player.y);
     if (workAt(x, y, true) && !L.trap[idx(x, y)]) repeatWork(x, y, true); else say("There is nothing to dig there."); return false; };
 }
+// Closing doors, and jamming them with iron spikes (X; c in the classic keys). A stuck door's lock is -1; each spike
+// takes it one lower, so bashing it (you) or forcing it (monsters) gets harder.
+const spikesIn = i => Math.max(0, -L.lock[i] - 1);
+const closable = (x, y) => { const t = L.tiles[idx(x, y)]; return t === T.OPEN || (t === T.DOOR && player.inv.some(it => ITEM[it.k].cat === "spike")); };
+function closeKey(){
+  msgs = [];
+  const near = [1, 2, 3, 4, 6, 7, 8, 9].map(k => [player.x + DIRS[k][0], player.y + DIRS[k][1]]).filter(([x, y]) => closable(x, y));
+  if (!near.length) return say("There is no door next to you to close" + (player.inv.some(it => ITEM[it.k].cat === "spike") ? " or spike." : "."));
+  if (near.length === 1) return act(() => closeAt(...near[0]));
+  aimText = "Close or spike which door? Arrows: a direction · Esc: cancel"; refreshUI();
+  aiming = (tx, ty) => closeAt(player.x + Math.sign(tx - player.x), player.y + Math.sign(ty - player.y));
+}
+function closeAt(x, y){
+  const i = idx(x, y), t = L.tiles[i];
+  if (t === T.OPEN){
+    if (monAt(x, y) || itemsAt(x, y).length){ say("Something is in the doorway."); return false; }
+    L.tiles[i] = T.DOOR; L.lock[i] = 0; say("You close the door."); sfx("door"); return true;
+  }
+  const spike = t === T.DOOR && player.inv.find(it => ITEM[it.k].cat === "spike");
+  if (!spike){ say("There is no door there to close."); return false; }
+  if (spikesIn(i) >= 5){ say("The door can take no more spikes."); return false; }
+  takeOne(spike); L.lock[i] = Math.min(0, L.lock[i]) - 1; sfx("bash");
+  say(spikesIn(i) ? "You drive another spike into the door." : "You jam the door shut with a spike."); return true;
+}
+// Doing the last command again (N or Enter; Enter in the roguelike keys; the Again tool): whatever key or button last
+// took a turn, pressed once more, so it works things out afresh (another blow, the next potion, the next spike).
+let again = null;
+function doAgain(){ if (again) return again(); msgs = []; say("There is nothing to do again."); }
 function pickLock(i){
   if (rng.int(100) < Math.max(5, Math.min(95, skillOf(player, "disarm") + 10 - L.lock[i] * 5))){ L.lock[i] = 0; L.tiles[i] = T.OPEN; say("You have picked the lock."); sfx("unlock"); gainExp(1); }
   else say("You failed to pick the lock.");
@@ -505,7 +537,7 @@ function pickLock(i){
 }
 function bashDoor(i){
   sfx("bash");
-  if (rng.int(100) < Math.max(5, Math.min(90, 20 + statMod(player.stats.str) * 6 + player.lvl))){ L.lock[i] = 0; L.tiles[i] = T.OPEN; say("The door crashes open!"); burst(i % MW, Math.floor(i / MW), WOOD, 5); }
+  if (rng.int(100) < Math.max(5, Math.min(90, 20 + statMod(player.stats.str) * 6 + player.lvl - 10 * spikesIn(i)))){ L.lock[i] = 0; L.tiles[i] = T.OPEN; say("The door crashes open!"); burst(i % MW, Math.floor(i / MW), WOOD, 5); }
   else say("The door is stuck fast.");
   return true;
 }
@@ -993,7 +1025,7 @@ function study(S){
 /* ---------- a turn: the player acts, then everyone faster or as fast acts until it is the player's turn again ---------- */
 function act(fn){
   if (state !== "play") return false;
-  msgs = []; refreshUI();
+  msgs = []; moreAt = null; refreshUI();
   const r = fn();
   if (!r) return false;
   if (r === "level") return true;
@@ -1002,8 +1034,14 @@ function act(fn){
   endTurn();
   while ((player.t.asleep > 0 || player.t.paralyzed > 0) && state === "play") endTurn();   // asleep or paralysed: the monsters keep moving
   go();   // Word of Recall takes effect at the end of a turn
+  if (opt("more") && msgs.length > LOG_LINES){ moreAt = 0; walk = null; disturbed = true; }   // and stop running, resting or digging
   return true;
 }
+// "-more-" (an option): when a turn says more than the log shows, it shows them a page at a time, and any key, tap or
+// click turns the page; nothing else happens until the last page.
+const LOG_LINES = 6;
+let moreAt = null;
+function nextMore(){ moreAt += LOG_LINES - 1; if (msgs.length - moreAt <= LOG_LINES) moreAt = null; refreshUI(); }
 function endTurn(){
   player.energy -= 100; player.turns++;
   everyTurn();
@@ -1089,7 +1127,7 @@ function restoreSoul(price){
   const p = player;
   p.gold -= price; p.revivals = (p.revivals || 0) + 1; store.del(dyingKey(slot));
   p.hp = p.mhp; p.mana = p.mmana; p.t = {}; p.food = Math.max(p.food, 3000); p.recall = 0; killer = "";
-  state = "play"; stateT = 0; recalc(); newLevel(0);
+  state = "play"; stateT = 0; recalc(); newLevel(0, false, true);
   const door = L.shops[3].door;   // you wake at the temple, beside the Eternal Lamp
   for (const d of [MW, -MW, 1, -1, MW + 1, MW - 1]){ const i = door + d; if (L.tiles[i] === T.GROUND && !monAt(i % MW, Math.floor(i / MW))){ p.x = i % MW; p.y = Math.floor(i / MW); break; } }
   updateSight(); snapView(); msgs = []; sfx("light");
@@ -1106,6 +1144,32 @@ function bury(){
   const p = player, entry = { score: Math.floor(p.exp) + 100 * p.maxDepth + (p.won ? 10000 : 0) + (p.cage ? 20000 : 0) + (p.ending === "rich" ? Math.floor(p.gold / 10) : 0), ending: p.ending || "", name: p.name, race: race().name, cls: cls().name, lvl: p.lvl, depth: feet(p.maxDepth), killer: killer + (p.won ? " (a winner)" : ""), days: clockOf(p.turns).day, dump: characterDump() };
   tomb = { ...entry, best: scores.add(entry).rank === 0, at: depthName(depth) };
 }
+/* ---------- monsters fighting each other ---------- */
+// A confused monster strikes whatever it stumbles into, a breath burns every monster in its cone, and a monster hurt
+// by another turns on it for a while (grudges) when it is close. Uniques and Morrowgloom are never brought below 1
+// hit point by their own kind, and what a monster kills gives you no experience.
+const grudges = new WeakMap();   // monster => { foe, left }; not saved: a grudge is forgotten when the game is reloaded
+function monsterStrike(m, o){
+  const name = seesMon(m) ? cap(theName(m)) : "Something", them = seesMon(o) ? theName(o) : "something";
+  fxLunge(m, o);
+  for (const [dice, verb] of m.K.blows){
+    if (!mons.includes(o) || !mons.includes(m)) return;
+    if (rng.int(100) >= blowChance(m.K.depth, o.K.ac)){ if (seesMon(m)) say(name + " misses " + them + "."); continue; }
+    monHurtsMon(m, o, rng.dice(dice), name + " " + verb + " " + them + ".");
+  }
+}
+function monHurtsMon(m, o, dmg, msg){
+  if (o.K.unique || o.K.boss) dmg = Math.min(dmg, o.hp - 1);
+  if (dmg <= 0) return;
+  o.hp -= dmg; o.sleep = 0; grudges.set(o, { foe: m, left: 20 });
+  const seen = seesMon(o);
+  if (seen){ fxHit(o); fxFloat(o.x, o.y, String(dmg), [0.8, 0.8, 0.85]); }
+  if (o.hp > 0){ if (seen || seesMon(m)) say(msg); return; }
+  if (seen || seesMon(m)) say(msg + " " + cap(seen ? theName(o) : "something") + " dies.");
+  mons.splice(mons.indexOf(o), 1); if (target === o) target = null;
+  remains(o);
+}
+const foeOf = m => { const g = grudges.get(m); if (!g || !mons.includes(g.foe) || --g.left < 0 || dist(m.x, m.y, g.foe.x, g.foe.y) > 8){ grudges.delete(m); return null; } return g.foe; };
 function monsterTurn(m){
   const K = m.K, d = dist(m.x, m.y, player.x, player.y);
   if (K.regen && m.hp < m.mhp && player.turns % 3 === 0) m.hp = Math.min(m.mhp, m.hp + Math.max(1, Math.round(m.mhp / 60)));
@@ -1124,12 +1188,14 @@ function monsterTurn(m){
   if (K.breed && depth > 0 && rng.chance(K.breed * 0.3)) breed(m);
   const seesYou = inFov[idx(m.x, m.y)] === turnNo && d < 20;   // sight is symmetric: if you could see it, it can see you
   if (K.spells && seesYou && !m.conf && rng.int(K.spells.freq) === 0 && monsterCast(m)) return;
+  const foe = foeOf(m);
+  if (foe && dist(m.x, m.y, foe.x, foe.y) <= 1 && !m.afraid) return monsterStrike(m, foe);
   if (K.still){ if (d <= 1) monsterAttack(m); return; }
   if (m.conf > 0){ m.conf--; const [dx, dy] = DIRS[rng.pick([1, 2, 3, 4, 6, 7, 8, 9])]; return step(m, m.x + dx, m.y + dy); }
   if (d <= 1 && !m.afraid) return monsterAttack(m);
-  let tx = player.x, ty = player.y, away = false;
+  let tx = foe ? foe.x : player.x, ty = foe ? foe.y : player.y, away = false;
   if (m.afraid){ m.afraid--; away = true; }
-  if ((K.erratic && rng.chance(K.erratic)) || (!seesYou && d > 6)){   // wander
+  if (!foe && ((K.erratic && rng.chance(K.erratic)) || (!seesYou && d > 6))){   // wander
     const [dx, dy] = DIRS[rng.pick([1, 2, 3, 4, 6, 7, 8, 9])]; tx = m.x + dx; ty = m.y + dy;
     return step(m, tx, ty);
   }
@@ -1147,10 +1213,11 @@ function step(m, x, y){
   const i = idx(x, y), t = L.tiles[i], K = m.K;
   if (x === player.x && y === player.y) return m.afraid ? null : monsterAttack(m);
   if (t === T.DOOR){   // a locked or stuck door holds it up for a while
-    if (L.lock[i] && rng.int(4)){ return; }
+    if (L.lock[i] && rng.int(4 + 4 * spikesIn(i))){ return; }   // each spike holds it up longer
     L.lock[i] = 0; L.tiles[i] = T.OPEN; if (visible(i)){ say("A door opens."); sfx("door"); } return;
   }
-  if (monAt(x, y)) return;
+  const o = monAt(x, y);
+  if (o){ if (m.conf > 0 && o !== m) monsterStrike(m, o); return; }   // a confused monster lashes out at whatever it bumps
   if (rocky(t) && K.killWall && depth > 0){   // it tunnels: the rock breaks into rubble behind it
     L.tiles[i] = T.FLOOR;
     if (inFov[i] === turnNo){ burst(x, y, RUBBLE_RGB, 6); if (seesMon(m)) say(cap(monName(looksLike(m))) + " tunnels through the rock."); else say("You hear grinding rock."); }
@@ -1278,10 +1345,12 @@ function monsterCast(m){
       elemHurt(m, dmg, elem === "arcane" ? null : elem, by); return true; }
     case "breath": { if (!clear()) return false;
       // a cone of coloured light: five rays fanning out toward you, then the blast where you stand
-      const ang = Math.atan2(player.y - m.y, player.x - m.x), R = Math.max(4, dist(m.x, m.y, player.x, player.y) + 1);
+      const caught = new Set(), ang = Math.atan2(player.y - m.y, player.x - m.x), R = Math.max(4, dist(m.x, m.y, player.x, player.y) + 1);
       for (const da of [-0.35, -0.17, 0, 0.17, 0.35]){ const tx = Math.round(m.x + Math.cos(ang + da) * R), ty = Math.round(m.y + Math.sin(ang + da) * R), ray = [];
-        for (const c of line(m.x, m.y, tx, ty, R)){ if (blocks(c[0], c[1])) break; ray.push(c); } if (ray.length) missile(ray, arg, 30); }
+        for (const c of line(m.x, m.y, tx, ty, R)){ if (blocks(c[0], c[1])) break; ray.push(c); } if (ray.length) missile(ray, arg, 30);
+        for (const [x, y] of ray){ const o = monAt(x, y); if (o && o !== m && o !== player) caught.add(o); } }
       say(name + " breathes " + { fire: "fire", cold: "frost", elec: "lightning", acid: "acid", poison: "gas", dark: "darkness" }[arg] + ".");
+      for (const o of caught){ const res = (o.K.res || []).includes(arg); monHurtsMon(m, o, Math.ceil(breathDmg(m.hp, K.depth) / (res ? 6 : 2)), cap(seesMon(o) ? theName(o) : "something") + " is caught in the blast" + (res ? ", and resists." : ".")); }
       elemHurt(m, breathDmg(m.hp, K.depth), arg, by); return true; }
   }
   return false;
@@ -1455,12 +1524,12 @@ function begin(){
   if (C.bow) player.eq.bow = plainItem(C.bow);
   recalc();
   player.mhp = player.hp = firstHp(player); player.mmana = player.mana = maxMana(player);
-  player.rings = newRings(); player.lastLamp = true; player.flame = null; player.offerings = 0; player.flamesSold = 0;
+  player.rings = newRings(); player.lastLamp = true; player.flame = null; player.offerings = 0; player.flamesSold = 0; player.home = [];
   player.hot = Array(10).fill(null); player.slain = {}; player.ready = null; player.lore = Object.fromEntries(LORE_START.map(id => [id, 1]));
   log = []; msgs = []; killer = ""; tomb = null; cr = null;
   state = "play"; stateT = 0;
   shops = newShops(rng, player.know); lastTown = 0; depth = 0; levels = {}; slot = newSlot; store.del(dyingKey(slot));
-  newLevel(0);
+  newLevel(0, false, true);
   tutBegin();   // a new player's first game teaches itself (tutorial.js)
 }
 /* ---------- the title scene: the first level's biggest room, dimly lit, behind the title ---------- */
@@ -1538,8 +1607,8 @@ function characterDump(){
 const shopName = it => itemName(it, { ...player.know, known: SHOP_KNOWS.known });
 // What a shop asks: the temple asks less the more flames you have given the Eternal Lamp.
 const shopPrice = (i, it) => Math.max(1, Math.round(buyPrice(it, SHOPS[i], player.stats.cha) * (i === 3 ? 1 - Math.min(0.3, 0.03 * (player.offerings || 0)) : 1)));
-function buy(i, it){
-  const S = SHOPS[i], price = shopPrice(i, it);
+function buy(i, it, off = 0){
+  const S = SHOPS[i], price = Math.max(1, Math.round(shopPrice(i, it) * (1 - off)));
   msgs = [];
   if (player.gold < price) return say(S.keeper + ": \"Come back when you can afford it.\"");
   const one = { ...it, n: 1 }, got = carry(one);
@@ -1548,14 +1617,14 @@ function buy(i, it){
   if (--it.n <= 0) shops[i].stock.splice(shops[i].stock.indexOf(it), 1);
   say("You buy " + nameOf(one) + " for " + price + " gold."); recalc();
 }
-function sell(i, it){
+function sell(i, it, more = 0){
   const S = SHOPS[i];
   msgs = [];
   if (!shopBuys(S, it)) return say(S.keeper + ": \"I don't deal in those.\"");
   const knew = it.id && kindKnown(ITEM[it.k], player.know);
   it.id = true; delete it.sense; player.know.known[it.k] = true;   // the keeper looks it over and tells you
   if (!knew) say("The keeper looks it over: it is " + nameOf(it, 1) + ".");
-  const price = sellPrice(it, S, player.stats.cha);
+  const price = Math.floor(sellPrice(it, S, player.stats.cha) * (1 + more));
   if (price <= 0) return say(S.keeper + ": \"That's worth nothing to me.\"");
   const one = { ...it, n: 1 }; takeOne(it); player.gold += price;
   const same = shops[i].stock.find(o => sameItem(o, one)); if (same) same.n++; else shops[i].stock.push(one);
@@ -1641,6 +1710,7 @@ function onKey(e){
     if (state === "dead" && k.toLowerCase() === "d"){ e.preventDefault(); download(tomb.name + ".txt", tomb.dump); }
     return;
   }
+  if (moreAt !== null){ e.preventDefault(); return nextMore(); }
   if (panelFocus && panelKey(e)){ e.preventDefault(); return; }
   if (ARROWS[k]){ e.preventDefault(); return arrow(e); }
   const d = dirFor(e);
@@ -1655,11 +1725,17 @@ function onKey(e){
   if (k === "Escape"){ e.preventDefault(); return panelFocus ? (panelFocus = false, refreshUI()) : menuDialog(); }
   if (k === "Tab"){ e.preventDefault(); return cycleTarget(e.shiftKey ? -1 : 1); }
   if (e.ctrlKey){ e.preventDefault(); return openTab("journal"); }   // Ctrl+P: the messages
+  if (k === "Enter" || (k.toLowerCase() === "n" && keySet !== "roguelike")){ e.preventDefault(); return doAgain(); }
+  const t0 = player.turns, ev = { key: k, code: e.code, shiftKey: e.shiftKey, repeat: false, preventDefault(){} };
+  commandKey(e, k);
+  if (player.turns !== t0) again = () => onKey(ev);
+}
+function commandKey(e, k){
   const done = () => e.preventDefault();
   if (keySet === "modern"){
     const lk = k.toLowerCase(), digit = /^Digit([0-9])$/.exec(e.code);
     if (digit){ done(); return useHot((+digit[1] + 9) % 10); }
-    const keys = { a: attackKey, s: spellKey, d: drinkKey, w: grabKey, e: eatKey, r: rest, f: fuelKey, l: look, p: togglePanel,
+    const keys = { a: attackKey, s: spellKey, d: drinkKey, w: grabKey, e: eatKey, r: rest, f: fuelKey, l: look, p: togglePanel, x: closeKey,
       i: () => openTab("pack"), c: () => openTab("char"), b: () => openTab("book"), j: () => openTab("journal"), k: () => openTab("lore"), m: () => openTab("map"), "?": helpDialog };
     if (lk === "q"){ done(); return nextSpell(e.shiftKey ? -1 : 1); }
     if (k === " "){ done(); return act(waitAndSearch); }
@@ -1693,6 +1769,7 @@ function onKey(e){
   else if (k === (ro ? "#" : "T")) tunnelKey();
   else if (k === (ro ? "x" : "l")) look();
   else if (k === "C") openTab("char");
+  else if (k === "c" || (!ro && k === "j")) closeKey();
   else if (k === "?") helpDialog();
   else return;
   e.preventDefault();
@@ -1768,7 +1845,7 @@ function lookAt(x, y){
     : "You see " + aName(looksLike(m)) + (m.sleep > 0 ? " (asleep)" : "") + ", " + healthWord(m) + ". " + looksLike(m).desc);
   if (!mem[i]){ if (!msgs.length) say("You know nothing of that place."); return refreshUI(); }
   for (const f of itemsAt(x, y).slice(0, 3)) if (f.seen || visible(i)) say("You see " + nameOf(f.it) + ".");
-  if (t === T.SHOP) say("The " + SHOPS[L.shopAt[i]].name + ".");
+  if (t === T.SHOP) say(L.shopAt[i] === HOME ? "Your home." : "The " + SHOPS[L.shopAt[i]].name + ".");
   else if (FEATURES[t]) say(cap(FEATURES[t]) + ".");
   else if (L.trap[i] && L.trapSeen[i]) say("A " + TRAPS[L.trap[i] - 1].name.toLowerCase() + ".");
   else if (!msgs.length) say(opaque(t) ? "Rock." : "Bare floor.");

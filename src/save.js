@@ -2,10 +2,12 @@
 // A save is versioned JSON: the character (with what they know), the shops, the level they are on, and the dungeon
 // levels they have left (levels, by depth), packed the same way; map arrays are run-length encoded. decodeSave refuses
 // anything damaged with a message, and lifts older versions to this one through MIGRATIONS, one version at a time.
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 const MIGRATIONS = {   // n: save at version n => the same save at version n + 1
   // 1 => 2 (phase 13): the rings of light. An older character's rings start where a new game's do, the Last Lamp burning.
-  1: s => { const p = s.player; if (p){ p.rings = p.rings || { ...RING_START }; if (p.lastLamp === undefined) p.lastLamp = true; p.flame = p.flame || null; p.offerings = p.offerings || 0; p.flamesSold = p.flamesSold || 0; } return s; }
+  1: s => { const p = s.player; if (p){ p.rings = p.rings || { ...RING_START }; if (p.lastLamp === undefined) p.lastLamp = true; p.flame = p.flame || null; p.offerings = p.offerings || 0; p.flamesSold = p.flamesSold || 0; } return s; },
+  // 2 => 3: a home in town. An older character's home starts empty (the house appears the next time the town is made).
+  2: s => { if (s.player) s.player.home = s.player.home || []; return s; }
 };
 const ARRAYS = { Uint8Array, Int8Array, Int16Array };
 const badSave = msg => { const e = new Error(msg); e.save = true; throw e; };

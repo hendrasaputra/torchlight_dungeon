@@ -12,8 +12,9 @@ Play it at [dungeon.hensap.id](https://dungeon.hensap.id), and read the lore of 
 - 8 peoples and 6 callings, rolled or point-bought stats, 8 skills, 40 character levels.
 - About 200 kinds of item, with flavours to identify, special kinds and artifacts; 12 equipment slots shown on a
   paper-doll hero.
-- 60 spells and prayers in two realms; a town with six shops, day and night.
-- 267 kinds of monster in 50 families, 25 named uniques, and a final boss at 2,500 ft; monster recall.
+- 60 spells and prayers in two realms; a town with six shops, day and night, and a home to keep things in.
+- 267 kinds of monster in 50 families, 25 named uniques, and a final boss at 2,500 ft; monster recall. Monsters
+  fight each other when confused, caught in a breath, or hurt by one another.
 - The rings of light: relight the dungeon's cold shrines to strengthen the cage around Morrowgloom, or carry their
   flames home to sell. The town feels it first; four endings, from finishing the cage to letting the world go dark.
 - A great campfire in the middle of town at night, and a leather finish on the panels.
@@ -28,7 +29,7 @@ Play it at [dungeon.hensap.id](https://dungeon.hensap.id), and read the lore of 
   of magma and quartz to dig, some with gold; a feeling for each level's danger.
 - A character panel, item cards, a hotbar, a minimap. Play with the keyboard, the mouse or touch.
 - Synthesised sound effects and music, saved games in three slots, and options for auto-pickup, colour-blind-safe
-  status colours and larger text.
+  status colours, larger text, haggling and "-more-" prompts.
 
 The plan, its phases and its ground rules are in [TORCHLIGHT_PLAN.md](TORCHLIGHT_PLAN.md). It started as a
 cartridge in the [ASCII BaseCommander](https://github.com/hendrasaputra/asciibasecommander) arcade and moved
@@ -45,6 +46,8 @@ Open `index.html` in a browser, or serve the folder (`python3 -m http.server 876
 | Q, E, R, F | Ready the next spell, eat, rest, refill your light |
 | Tab, Space, 1 to 0 | Next target, wait a turn and search for hidden doors and traps, hotbar |
 | T | Dig in a direction. Walking into rubble or a vein digs it; walking into a locked door or a known trap works at it. |
+| X | Close a door next to you, or jam a closed one shut with an iron spike |
+| N or Enter | Do the last command again |
 | I, C, B, J, K, M, P | Pack, Character, spell Book, Journal, Lore, Map; P shows or hides the panel |
 | L, ?, Esc | Look, keys, menu |
 

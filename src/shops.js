@@ -1,10 +1,10 @@
 /* ---------- Torchlight Dungeons: the shops of Lanternhollow (phase 4) ---------- */
-// Original content: the shops, keepers and lines are this game's own. Prices are fixed (Moria haggles; that may
-// come later as an option). A keeper marks prices up by their greed; Charisma moves both buying and selling prices.
+// Original content: the shops, keepers and lines are this game's own. Prices are fixed unless
+// the haggling option is on (see HAGGLE). A keeper marks prices up by their greed; Charisma moves both buying and selling prices.
 const SHOPS = [
   { name: "General Store", keeper: "Odda the Provisioner", greed: 1.1, rgb: [1.3, 1.1, 0.6], size: [12, 16], always: ["torch", "ration", "oil"],
-    sells: ["ration", "jerky", "biscuit", "honeycake", "torch", "lantern", "oil", "cloak", "furcloak", "dart", "arrow", "shot", "bolt", "sling", "shovel", "pick"],
-    buys: ["food", "light", "flask", "cloak", "ammo", "dart"], hello: ["Need anything for the road, dear?", "Torches, food and oil: all you need down there.", "Mind you come back."] },
+    sells: ["ration", "jerky", "biscuit", "honeycake", "torch", "lantern", "oil", "spike", "cloak", "furcloak", "dart", "arrow", "shot", "bolt", "sling", "shovel", "pick"],
+    buys: ["food", "light", "flask", "spike", "cloak", "ammo", "dart"], hello: ["Need anything for the road, dear?", "Torches, food and oil: all you need down there.", "Mind you come back."] },
   { name: "Armoury", keeper: "Bram Ironside", greed: 1.2, rgb: [0.8, 0.85, 1.1], size: [10, 14], cats: ["body", "shield", "head", "hands", "feet"], maxDepth: 14,
     buys: ["body", "shield", "head", "hands", "feet", "cloak"], hello: ["Good steel saves lives.", "Try it on. It's the only way to know.", "Dents are extra."] },
   { name: "Weaponsmith", keeper: "Kessa Edgewright", greed: 1.25, rgb: [1.2, 0.7, 0.5], size: [10, 14], cats: ["weapon", "bow", "ammo"], maxDepth: 14,
@@ -20,6 +20,9 @@ const SHOPS = [
       "rprot", "rfire", "rcold", "racc", "rdam", "adigest", "ainfra", "acha"],
     buys: ["wand", "staff", "rod", "ring", "amulet", "book"], hello: ["Everything here does something. Mostly what it should.", "Charges not included. Well, some are.", "Ah, a customer with taste."] }
 ];
+// The delver's home in town (shopAt says HOME at its door): a place to leave things, kept with the character.
+const HOME = 6, HOME_PLACE = { name: "Home", rgb: [0.9, 0.75, 0.55] }, HOME_SIZE = 24;
+const placeOf = k => k === HOME ? HOME_PLACE : SHOPS[k];
 // Calling a dead delver's soul back to the Eternal Lamp: dearer with every level, and again with every time before.
 const soulPrice = (lvl, times = 0) => Math.round(50 * lvl * (1 + lvl / 10) * (1 + times));
 // What an item is worth (in gold), from its kind and what was rolled for it. Cursed or broken things are worth nothing.
@@ -39,6 +42,10 @@ function itemValue(it){
 const chaFactor = cha => Math.max(0.8, Math.min(1.2, 1 - 0.03 * statMod(cha)));
 const buyPrice = (it, shop, cha) => Math.max(1, Math.ceil(itemValue(it) * shop.greed * chaFactor(cha)));
 const sellPrice = (it, shop, cha) => Math.floor(itemValue(it) * 0.4 / shop.greed / chaFactor(cha));
+// Haggling (an option, off by default): one try per thing, for a tenth off when buying or a tenth more when selling.
+// Charisma helps and greed hurts; a keeper who turns you down will not haggle again this visit.
+const HAGGLE = 0.1;
+const haggleChance = (shop, cha) => Math.max(0.1, Math.min(0.9, 0.5 + 0.05 * statMod(cha) - (shop.greed - 1) / 2));
 const shopBuys = (shop, it) => shop.buys.includes(ITEM[it.k].cat);
 // A shop's goods: its own kinds (or categories, up to a depth), never cursed, all fully known to the keeper.
 function stockItem(shop, rng, know, kind){

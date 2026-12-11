@@ -155,8 +155,9 @@ function drawHud(){
   if (tg) $("target").innerHTML = `<div class="ct">${pic(creatureImage(looksLike(tg)), "big")}<div><b>${esc(cap(looksLike(tg).name))}</b><small>${healthWord(tg)}${tg.sleep > 0 ? ", asleep" : ""}${tg.afraid ? ", afraid" : ""} · ${dist(tg.x, tg.y, player.x, player.y)} away</small></div></div>
     <div class="meter hp"><i><s style="width:${100 * Math.max(0, tg.hp) / tg.mhp}%"></s></i></div><div class="ln">${esc(looksLike(tg).desc)}</div>${recall(looksLike(tg)).slice(1, 4).map(s => `<div class="ln dim">${esc(s)}</div>`).join("")}`;
   // messages: this turn's bright, older ones fading
-  const fresh = msgs.length, last = log.slice(-6);
-  $("log").innerHTML = last.map((s, k) => `<div class="${k >= last.length - fresh ? "new" : ""}" style="opacity:${k >= last.length - fresh ? 1 : 0.35 + 0.1 * k}">${esc(s)}</div>`).join("");
+  const fresh = msgs.length, last = log.slice(-LOG_LINES);
+  if (moreAt !== null) $("log").innerHTML = msgs.slice(moreAt, moreAt + LOG_LINES - 1).map(s => `<div class="new">${esc(s)}</div>`).join("") + `<div class="more">-more-</div>`;
+  else $("log").innerHTML = last.map((s, k) => `<div class="${k >= last.length - fresh ? "new" : ""}" style="opacity:${k >= last.length - fresh ? 1 : 0.35 + 0.1 * k}">${esc(s)}</div>`).join("");
   drawBar();
   $("prompt").hidden = !aiming; if (aiming) $("prompt").textContent = aimText;
 }
@@ -185,14 +186,18 @@ function drawBar(){
   $("bar").querySelectorAll("[data-key]").forEach(el => el.onclick = () => pressSlot(el.dataset.key));
   // the tools: what has no other way in by mouse or touch (each names its key)
   const tool = (key, glyph, label) => `<div class="tool" data-key="${key}" title="${label} (${key === " " ? "Space" : key})">${glyph}<small>${label}</small></div>`;
-  $("tools").innerHTML = tool("Esc", "☰", "Menu") + tool("P", "▤", "Panel") + (knownSpells().length > 1 ? tool("Q", "✦", "Next spell") : "") + tool(" ", "⌛", "Wait") + (depth === 0 ? tool("R", "☾", "Rest") : "") + tool("L", "◉", "Look");
+  $("tools").innerHTML = tool("Esc", "☰", "Menu") + tool("P", "▤", "Panel") + (knownSpells().length > 1 ? tool("Q", "✦", "Next spell") : "") + tool(" ", "⌛", "Wait") + (depth === 0 ? tool("R", "☾", "Rest") : "")
+    + ([1, 2, 3, 4, 6, 7, 8, 9].some(d => closable(player.x + DIRS[d][0], player.y + DIRS[d][1])) ? tool("X", "▯", "Close") : "") + (again ? tool("N", "↻", "Again") : "") + tool("L", "◉", "Look");
   $("tools").querySelectorAll("[data-key]").forEach(el => el.onclick = () => pressSlot(el.dataset.key));
 }
 // A click or tap on the action bar or the tools: the same as its key.
 function pressSlot(k){
   walk = null; if (state !== "play" || dlg) return;
+  if (moreAt !== null) return nextMore();
+  const t0 = player.turns;
   if (/^[0-9]$/.test(k)) useHot((+k + 9) % 10);
-  else ({ A: attackKey, S: spellKey, D: drinkKey, W: grabKey, "<>": stairsButton, Q: () => nextSpell(1), " ": () => act(waitAndSearch), R: rest, L: look, P: togglePanel, Esc: menuDialog })[k]();
+  else ({ A: attackKey, S: spellKey, D: drinkKey, W: grabKey, "<>": stairsButton, Q: () => nextSpell(1), " ": () => act(waitAndSearch), R: rest, L: look, P: togglePanel, Esc: menuDialog, X: closeKey, N: doAgain })[k]();
+  if (player.turns !== t0 && k !== "N") again = () => pressSlot(k);
   refreshUI();
 }
 // The Stairs button (the < and > keys' way in by mouse or touch): on a staircase, take it; elsewhere walk to the nearest
@@ -381,16 +386,17 @@ function castDialog(){   // Classic keys: m / p
 function studyDialog(can){ openDialog({ title: "Study which spell?", cols: [can.map(S => ({ spell: S, label: S.name, right: "level " + spellLevel(S, cls()), select: () => { closeDialog(); study(S); } }))] }); }
 
 /* ---------- shops ---------- */
-let shopNow = -1;
+let shopNow = -1, haggleNo = false;   // haggleNo: this keeper has turned you down once this visit
 // Phase 13: as the cage fails, two keepers leave and the rest shutter at dusk; a flame you carry can go to the
 // Eternal Lamp (the Temple) or be sold to the Lantern Guild (through the General Store).
 const DARK_HELLO = ["Have you seen how dark the nights are now?", "We close early these days. You understand.", "Every night the lamps fail a little sooner.", "Do something about the dark, would you?"];
 function openShop(i){
+  if (i === HOME) return homeDialog(0, [0, 0]);
   const S = SHOPS[i], shade = townShade(player.rings); msgs = [];
   if (shade >= 2 && (i === 1 || i === 5)){ say("The " + S.name + " stands empty and dark: " + S.keeper + " has left Lanternhollow."); return; }
   if (shade >= 2 && !isDay()){ say("The shutters of the " + S.name + " are down. No one opens after dark now."); return; }
   sfx("shop");
-  const open = () => { say("You enter the " + S.name + ". " + S.keeper + ": \"" + rng.pick(shade ? DARK_HELLO : S.hello) + "\""); shopNow = i; shopDialog(i, 0, [0, 0]); };
+  const open = () => { say("You enter the " + S.name + ". " + S.keeper + ": \"" + rng.pick(shade ? DARK_HELLO : S.hello) + "\""); shopNow = i; haggleNo = false; shopDialog(i, 0, [0, 0]); };
   const k = player.flame;
   if (!k || (i !== 3 && i !== 0)) return open();
   const done = msg => { player.flame = null; closeDialog(); msgs = []; say(msg); open(); };
@@ -428,10 +434,37 @@ function shrineDialog(i){
 }
 function shopDialog(i, c, at){
   const S = SHOPS[i], stock = shops[i].stock, cha = player.stats.cha;
-  const buyRows = stock.map(it => ({ item: it, html: esc(cap(shopName(it))), right: shopPrice(i, it) + " g", off: shopPrice(i, it) > player.gold, select: () => { buy(i, it); shopDialog(i, 0, dlg.at); } }));
-  const sellRows = player.inv.map(it => ({ item: it, label: cap(nameOf(it)), right: !shopBuys(S, it) ? "–" : it.id && kindKnown(ITEM[it.k], player.know) ? sellPrice(it, S, cha) + " g" : "? g", select: () => { sell(i, it); shopDialog(i, 1, dlg.at); } }));
+  const buyRows = stock.map(it => ({ item: it, html: esc(cap(shopName(it))), right: shopPrice(i, it) + " g", off: shopPrice(i, it) > player.gold, select: () => haggle(i, it, true, 0) }));
+  const sellRows = player.inv.map(it => ({ item: it, label: cap(nameOf(it)), right: !shopBuys(S, it) ? "–" : it.id && kindKnown(ITEM[it.k], player.know) ? sellPrice(it, S, cha) + " g" : "? g", select: () => haggle(i, it, false, 1) }));
   openDialog({ title: S.name + " · " + S.keeper, wide: true, heads: ["Buy", "Sell"], cols: [buyRows, sellRows], c, at, empty: "Nothing here.",
     head: `<div class="shopline"><span class="gold">● ${player.gold} gold</span><span>${esc(msgs.slice(-1)[0] || "")}</span></div>`, note: "Prices are for one · selling tells you what a thing is" });
+}
+
+// Your home: what you leave here stays, whole stacks at a time, for as long as the character lives.
+function homeDialog(c, at){
+  const p = player, back = c2 => homeDialog(c2, dlg.at);
+  const keep = it => { msgs = []; const same = p.home.find(o => sameItem(o, it));
+    if (!same && p.home.length >= HOME_SIZE) say("There is no more room at home."); else { p.inv.splice(p.inv.indexOf(it), 1); if (same) same.n += it.n; else p.home.push(it); say("You leave " + nameOf(it) + " at home."); recalc(); } back(0); };
+  const take = it => { msgs = []; const n = it.n; if (!carry(it)) say("You have no room in your pack."); else { p.home.splice(p.home.indexOf(it), 1); say("You take " + nameOf({ ...it, n }) + "."); recalc(); } back(1); };
+  openDialog({ title: "Your home", wide: true, heads: ["Leave here", "Take"], c, at, empty: "Nothing.",
+    cols: [p.inv.map(it => ({ item: it, label: cap(nameOf(it)), select: () => keep(it) })), p.home.map(it => ({ item: it, label: cap(nameOf(it)), select: () => take(it) }))],
+    head: `<div class="shopline"><span>${esc(msgs.slice(-1)[0] || "A small house off the street, yours while you live. " + p.home.length + " of " + HOME_SIZE + " shelves used.")}</span></div>`, note: "Whole stacks move at once" });
+}
+// With the haggling option on (and a keeper still willing), buying or selling first asks: the price as it stands, or a try.
+function haggle(i, it, buying, c){
+  const at = dlg.at, S = SHOPS[i], done = f => { buying ? buy(i, it, f) : sell(i, it, f); shopDialog(i, c, at); };
+  const known = buying || (it.id && kindKnown(ITEM[it.k], player.know));
+  if (!opt("haggle") || haggleNo || !known || (buying ? shopPrice(i, it) > player.gold : !shopBuys(S, it) || sellPrice(it, S, player.stats.cha) <= 0)) return done(0);
+  const ask = buying ? shopPrice(i, it) : sellPrice(it, S, player.stats.cha), offer = buying ? Math.max(1, Math.round(ask * (1 - HAGGLE))) : Math.floor(ask * (1 + HAGGLE));
+  if (offer === ask) return done(0);   // too cheap to haggle over
+  const tryIt = () => {
+    if (rng.chance(haggleChance(S, player.stats.cha))){ msgs = []; say(S.keeper + ": \"Fine. " + offer + " it is.\""); return done(HAGGLE); }
+    haggleNo = true; msgs = []; say(S.keeper + ": \"" + ask + ", and not a copper " + (buying ? "less" : "more") + ".\""); shopDialog(i, c, at);
+  };
+  openDialog({ title: (buying ? "Buy " : "Sell ") + shopName({ ...it, n: 1 }), side: false, onBack: () => shopDialog(i, c, at),
+    head: `<p class="lore">${esc(S.keeper)} ${buying ? "asks" : "offers"} ${ask} gold. Haggle, and you may get ${offer}, or a keeper who will not haggle again this visit.</p>`,
+    cols: [[{ label: (buying ? "Pay " : "Take ") + ask + " gold", select: () => done(0) }, { label: "Haggle for " + offer + " gold", right: Math.round(100 * haggleChance(S, player.stats.cha)) + "%", select: tryIt },
+      { label: "Never mind", select: () => shopDialog(i, c, at) }]] });
 }
 
 /* ---------- the menu and help ---------- */
@@ -490,11 +523,11 @@ function helpDialog(){
   const modern = [["Arrow keys", "move; into a monster attacks, into a door opens"], ["Two arrows", "move diagonally (or numpad, Home, End, PgUp, PgDn)"], ["Shift + arrow", "run"],
     ["A", "attack the target: melee, or fire / throw if it is further"], ["S", "cast the readied spell"], ["D", "drink the best-fitting healing potion"], ["W", "grab: pick up, stairs, shop"], ["<  >", "take the stairs; elsewhere walk to the nearest ones you know (the Stairs button)"],
     ["Q / Shift+Q", "ready the next / previous spell"], ["E", "eat"], ["R", "rest (in town only)"], ["F", "refill your lantern, or a fresh torch"], ["Tab / Shift+Tab", "next / previous target"],
-    ["Space", "wait a turn and search"], ["T", "dig in a direction (walking into rubble or a vein digs it)"], ["1 to 0", "use a hotbar slot"], ["I C B J K M", "Pack, Character, Book, Journal, Lore, Map"], ["P", "show or hide the panel"], ["L", "look"], ["Esc", "close, or the menu"]];
+    ["Space", "wait a turn and search"], ["X", "close a door next to you, or jam a closed one with an iron spike"], ["N or Enter", "do the last command again"], ["T", "dig in a direction (walking into rubble or a vein digs it)"], ["1 to 0", "use a hotbar slot"], ["I C B J K M", "Pack, Character, Book, Journal, Lore, Map"], ["P", "show or hide the panel"], ["L", "look"], ["Esc", "close, or the menu"]];
   const ro = keySet === "roguelike";
   const classic = [[ro ? "hjklyubn" : "Arrows / numpad", "move (Shift runs)"], ["g or ,", "pick up"], ["i  e", "pack, equipment"], ["w  " + (ro ? "T" : "t") + "  d", "wear, take off, drop"],
     ["E  q  r", "eat, drink, read"], ["a  " + (ro ? "Z" : "u") + "  z", "aim a wand, use a staff, zap a rod"], ["F", "fill lantern"], ["f  v  I", "fire, throw, inspect"], ["m or p  S", "cast or pray, study"],
-    [">  <", "take the stairs; elsewhere walk to the nearest ones you know"], ["R  " + (ro ? ". s" : ". 5 s"), "rest (in town only), wait and search"], [ro ? "#" : "T", "dig in a direction"], [(ro ? "x" : "l") + "  C", "look, character"], ["Tab", "next target"], ["Esc", "menu"]];
+    [">  <", "take the stairs; elsewhere walk to the nearest ones you know"], ["R  " + (ro ? ". s" : ". 5 s"), "rest (in town only), wait and search"], [ro ? "#" : "T", "dig in a direction"], [(ro ? "x" : "l") + "  C", "look, character"], [ro ? "c" : "c  j", "close a door, or jam a closed one with an iron spike"], [ro ? "Enter" : "n or Enter", "repeat the last command"], ["Tab", "next target"], ["Esc", "menu"]];
   const guide = [["Mouse and touch", "Click or tap a place to walk there, a monster to fight it (or shoot it, from afar), yourself to pick up or take the stairs. Right-click or a long press looks. The bar's slots and the tools on the right are buttons; while aiming, tap where to aim."], ["The aim", "Go down. Morrowgloom the Lantern-Eater waits at 2,500 ft; the dungeon goes on below it."], ["Light", "Your torch burns down. F lights a fresh one or fills a lantern with oil. In the dark you see very little."],
     ["Food", "Eat (E) when you are hungry. Go too long and you grow weak, then faint, then starve."], ["Unknown things", "Potions and scrolls look different every game. Try them, read Identify, or sell one: the keeper tells you what it was."],
     ["The town", "Walk into a numbered door to shop. A scroll of Word of Recall takes you between the town and your deepest level."],
@@ -589,7 +622,7 @@ cv.addEventListener("pointermove", e => {
   const was = hoverCell; hoverCell = e.pointerType === "mouse" ? cellAt(e) : null; if (String(was) !== String(hoverCell)) poke = true;
   if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12){ clearTimeout(press.timer); press = null; }   // a drag, not a tap
 });
-cv.addEventListener("pointerup", () => { if (!press) return; clearTimeout(press.timer); const c = press.c; press = null; tapCell(...c); refreshUI(); });
+cv.addEventListener("pointerup", () => { if (!press) return; clearTimeout(press.timer); const c = press.c; press = null; if (moreAt !== null && state === "play") return nextMore(); tapCell(...c); refreshUI(); });
 cv.addEventListener("pointerleave", () => { hoverCell = null; if (press){ clearTimeout(press.timer); press = null; } });
 cv.addEventListener("contextmenu", e => { e.preventDefault(); const c = cellAt(e); if (c) lookAt(...c); });
 $("prompt").addEventListener("click", () => { if (aiming){ cancelAim(); refreshUI(); } });   // tapping the aiming prompt cancels it

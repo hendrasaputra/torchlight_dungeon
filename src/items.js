@@ -14,7 +14,7 @@ const CAT = {   // per category: glyph, colour, slot, and whether its kinds are 
   mushroom: { glyph: ",", flavour: true }, potion: { glyph: "!", flavour: true }, scroll: { glyph: "?", flavour: true },
   wand: { glyph: "-", flavour: true }, staff: { glyph: "_", flavour: true }, rod: { glyph: "-", flavour: true },
   ring: { glyph: "=", flavour: true, slot: "ring" }, amulet: { glyph: "\"", flavour: true, slot: "neck" },
-  book: { glyph: "?", rgb: [0.8, 0.8, 0.8] }, tome: { glyph: "?", rgb: [0.6, 0.45, 0.3] }
+  spike: { glyph: "~", rgb: [0.6, 0.6, 0.65] }, book: { glyph: "?", rgb: [0.8, 0.8, 0.8] }, tome: { glyph: "?", rgb: [0.6, 0.45, 0.3] }
 };
 const ARMOUR_CATS = ["body", "shield", "head", "hands", "feet", "cloak"];
 const I = (cat, id, name, depth, rarity, wt, cost, o = {}) => ({ cat, id, name, depth, rarity, wt, cost, ...o });
@@ -63,6 +63,7 @@ const ITEMS = [
   I("light", "lantern", "Lantern", 5, 3, 5, 100, { radius: 6, fuel: 7500, maxFuel: 15000, rgb: [1.0, 0.85, 0.4] }),
   I("light", "crystal", "Glow crystal", 25, 4, 1, 1500, { radius: 5, rgb: [0.7, 0.9, 1.2] }),   // never runs out
   I("flask", "oil", "Flask of oil", 1, 1, 1, 3, { use: "fuel", fuel: 7500 }),
+  I("spike", "spike", "Iron spike", 1, 2, 1, 1),   // jams a closed door shut (X, or c in the classic keys)
   // food; mushrooms are flavoured and do something besides
   I("food", "ration", "Ration of food", 1, 1, 0.8, 3, { food: 3000 }), I("food", "jerky", "Strip of dried meat", 1, 1, 0.3, 2, { food: 1500 }),
   I("food", "biscuit", "Hard biscuit", 1, 1, 0.2, 1, { food: 800 }), I("food", "honeycake", "Honey cake", 3, 2, 0.4, 10, { food: 2000, effect: "curePoison" }),
@@ -269,7 +270,7 @@ function itemPowers(it){
 }
 
 /* ---------- names ---------- */
-function plural(name){ const i = name.indexOf(" of "), w = i > 0 ? name.slice(0, i) : name, rest = i > 0 ? name.slice(i) : ""; return w + (/(ch|sh|s|x)$/.test(w) ? "es" : "s") + rest; }
+function plural(name){ const i = name.indexOf(" of "), w = i > 0 ? name.slice(0, i) : name, rest = i > 0 ? name.slice(i) : ""; return w + (/(ch|sh|ss|x)$/.test(w) ? "es" : /s$/.test(w) ? "" : "s") + rest; }   // "Sandals" and "Hymns" are plural already
 const sign = v => (v >= 0 ? "+" : "") + v;
 // The name the player sees, which depends on what they know: the kind, and (once identified) the numbers.
 function itemName(it, know, count = it.n){

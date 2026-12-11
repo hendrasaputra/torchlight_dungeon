@@ -35,7 +35,7 @@ the lore's goal) 14 (game feel: hit-stop, shake, particles, and sprites at twice
 shows them all) and 15 (the mouse and touch, a phone layout, and 64-pixel sprites on high-density screens) are done
 too. Every phase in the plan is built. What is left needs a person: playing a long game
 through the rings to tune the numbers in `src/rings.js` (starting light, relight and harvest amounts, the drain, the
-town's thresholds) and the balance from town to boss. Saves are at version 2; see `MIGRATIONS` in `src/save.js`. When the lore in `lore/*.md` changes, update the short versions in `src/lore.js` to match. What is left needs a person: listening to the sounds (`audio/torch/*.mp3`; change them in
+town's thresholds) and the balance from town to boss. Saves are at version 3 (version 3 added the home); see `MIGRATIONS` in `src/save.js`. When the lore in `lore/*.md` changes, update the short versions in `src/lore.js` to match. What is left needs a person: listening to the sounds (`audio/torch/*.mp3`; change them in
 `audio/torch-sfx.py`, run it, then `./build.sh`), making the pixel-art cover from `cartridges/PROMPT.md`, and
 playing a full game from the town to the boss to tune the balance.
 
@@ -45,10 +45,11 @@ and a step in `MIGRATIONS`, with an old save kept in `tests/torch.js` to prove i
 
 Known gaps and bugs:
 
-- Plurals of names already ending in "s" are wrong: "2 Sandalses", "3 Hymnses" (`plural()` in `src/items.js`).
-- Prices are fixed (no haggling) and there is no home to store things in.
-- Prices are fixed: haggling (open question 1 in the plan) was not built. There are no "-more-" prompts.
-- Monsters do not fight each other. Monster recall is kept across characters in localStorage.
+- Fixed or built since: plurals of names already plural; haggling and "-more-" prompts (both options, off by default);
+  a home in town (`HOME` in `src/shops.js`); closing doors, iron spikes and a repeat key (X and N, or c, j and n in
+  the classic keys; Enter in all); monsters fighting each other (confusion, breath, grudges: `monsterStrike` in
+  `src/game.js`); the iris now closes on the old level before it opens on the new one.
+- Monster recall is kept across characters in localStorage.
 - No person has yet played a full game to the boss. The bots die at 200 to 450 ft without cheating, and
   `tests/balance.js` rates every depth band as winnable, but that is expected values, not play.
 

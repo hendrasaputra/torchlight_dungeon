@@ -2,7 +2,7 @@
 // Loads the game's logic files without a browser: random numbers, sight and light, turns, levels and data.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const files = ["rng.js", "fov.js", "turn.js", "gen.js", "data.js", "bestiary.js", "items.js", "shops.js", "chars.js", "spells.js", "lore.js", "rings.js", "save.js", "sprites.js", "tutorial.js"].map(f => fs.readFileSync(path.join(__dirname, "..", "src", f), "utf8"));
-const G = vm.runInNewContext("var depth = 1;\n" + files.join("\n") + "\n;({ FAMILIES, KIN, SHAPES, PLAN, RNG, fov, addLight, lum, nextActor, generateLevel, generateTown, reachable, T, TRAPS, encodeSave, decodeSave, SAVE_VERSION, MON, RINGS, pageArt, monsterArt, itemArt, LORE_SITE, ringOf, LORE_PAGES, LORE_START, FAMILY_LORE, EGO_LORE, BOOK_LORE, TUT_STEPS, TUT_KEYS, soulPrice, clockOf, DAY_TURNS, RING_START, CAGE_RINGS, newRings, ringKey, relightRing, dimRing, drainRings, townShade, worldDark, cageFinished, bossFactor, RELIGHT, TAKE_FLAME, DIG_CRYSTAL, START_LIGHT, isShrine, firstSpell, CLASSES, HARDNESS, rocky, MW, MH, passable, opaque, MONSTERS, ITEMS, ITEM, EGOS, ARTIFACTS, CAT, SLOTS, newKnowledge, makeItem, rollItem, itemName, itemPowers, kindKnown, SHOPS, newShops, restock, itemValue, buyPrice, sellPrice, shopBuys, generateTown, TW, TH, RACES, CLASSES, RACE, CLASS, STATS, SKILLS, rollStats, finalStats, skillOf, expNeeded, maxMana, firstHp, levelHp, titleOf, buySpent, BUY_POINTS, randomName, SPELLS, SPELL, spellLevel, spellFail, learnable, bookOf, firstSpell, keepOf, openKept, keepLevel, KEEP_LEVELS, arriveAt })", { Math, console });
+const G = vm.runInNewContext("var depth = 1;\n" + files.join("\n") + "\n;({ FAMILIES, KIN, SHAPES, PLAN, RNG, fov, addLight, lum, nextActor, generateLevel, generateTown, reachable, T, TRAPS, encodeSave, decodeSave, SAVE_VERSION, MON, RINGS, pageArt, monsterArt, itemArt, LORE_SITE, ringOf, LORE_PAGES, LORE_START, FAMILY_LORE, EGO_LORE, BOOK_LORE, TUT_STEPS, TUT_KEYS, soulPrice, clockOf, DAY_TURNS, RING_START, CAGE_RINGS, newRings, ringKey, relightRing, dimRing, drainRings, townShade, worldDark, cageFinished, bossFactor, RELIGHT, TAKE_FLAME, DIG_CRYSTAL, START_LIGHT, isShrine, firstSpell, CLASSES, HARDNESS, rocky, MW, MH, passable, opaque, MONSTERS, ITEMS, ITEM, EGOS, ARTIFACTS, CAT, SLOTS, newKnowledge, makeItem, rollItem, itemName, itemPowers, kindKnown, SHOPS, newShops, restock, itemValue, buyPrice, sellPrice, shopBuys, HOME, haggleChance, HAGGLE, generateTown, TW, TH, RACES, CLASSES, RACE, CLASS, STATS, SKILLS, rollStats, finalStats, skillOf, expNeeded, maxMana, firstHp, levelHp, titleOf, buySpent, BUY_POINTS, randomName, SPELLS, SPELL, spellLevel, spellFail, learnable, bookOf, firstSpell, keepOf, openKept, keepLevel, KEEP_LEVELS, arriveAt })", { Math, console });
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? "ok    " : "FAIL  ") + name + (detail ? "  (" + detail + ")" : "")); if (!ok) failed++; };
@@ -122,6 +122,10 @@ const { MW, MH, T } = G;
   const know = G.newKnowledge(new G.RNG(5)), cats = ["potion", "wand", "staff", "rod", "ring", "amulet", "mushroom", "scroll"];
   const clash = cats.filter(c => { const f = G.ITEMS.filter(K => K.cat === c).map(K => know.flav[K.id][0]); return new Set(f).size !== f.length; });
   check("no two kinds in a category share a flavour", !clash.length, clash.join(", "));
+  const many = k => G.itemName({ k, n: 2, id: true }, know);
+  const hc = c => G.haggleChance(G.SHOPS[0], c), greedy = G.haggleChance(G.SHOPS[5], 10);
+  check("haggling: Charisma helps, greed hurts, always between 10% and 90%", hc(18) > hc(10) && hc(10) > hc(6) && greedy < hc(10) && hc(3) >= 0.1 && hc(25) <= 0.9 && G.HAGGLE === 0.1, `${hc(6)} ${hc(10)} ${hc(18)}; greedy ${greedy}`);
+  check("plurals: names already plural stay so", /^2 Sandals /.test(many("sandals")) && /^2 Hymns of the Hearth/.test(many("hbook2")) && /^2 Cutlasses/.test(many("cutlass")), [many("sandals"), many("hbook2"), many("cutlass")].join(" | "));
   // what you know survives being written out and read back (as a save game will do)
   know.known.pspeed = true; know.tried.sident = true;
   const back = JSON.parse(JSON.stringify(know)), samples = ["pspeed", "sident", "wfire", "rstr"].map(k => ({ k, n: 2 }));
@@ -140,8 +144,9 @@ const { MW, MH, T } = G;
     if (L.shops.length !== 6 || new Set(L.shops.map((s, i) => L.shopAt[s.door])).size !== 6) bad = "seed " + (300 + k) + ": shops";
     else if (!doors.every(d => seen[d])) bad = "seed " + (300 + k) + ": a shop cannot be reached";
     else if (!ground.every(i => seen[i])) bad = "seed " + (300 + k) + ": ground cut off";
+    else if (!(L.home >= 0 && L.shopAt[L.home] === G.HOME && seen[L.home])) bad = "seed " + (300 + k) + ": no home, or it cannot be reached";
   }
-  check("100 towns: six shops, all reachable from the stairs, no ground cut off", !bad, bad);
+  check("100 towns: six shops and a home, all reachable from the stairs, no ground cut off", !bad, bad);
 }
 
 { // shops: goods are never cursed or worthless, keepers sell dear and buy cheap, Charisma helps
@@ -342,7 +347,7 @@ const { MW, MH, T } = G;
   const g0 = { player: p, depth: 3, L, mem: new Uint8Array(MW * MH), mons: [p], floor: [], shops: [], lastTown: 0, wasDay: true, turnNo: 1, log: [], rng: 1, target: -1 };
   const back = G.decodeSave(G.encodeSave(g0));
   const old = JSON.parse(G.encodeSave(g0)); old.v = 1; delete old.player.rings; delete old.player.lastLamp; const mig = G.decodeSave(JSON.stringify(old));
-  check("ring light survives a save and load; a version 1 save is lifted with the starting rings", back.player.rings.stone === 91 && back.player.flame === "stone" && mig.player.rings.glass === G.RING_START.glass && mig.player.lastLamp === true && mig.v === G.SAVE_VERSION);
+  check("ring light survives a save and load; a version 1 save is lifted with the starting rings and an empty home", back.player.rings.stone === 91 && back.player.flame === "stone" && mig.player.rings.glass === G.RING_START.glass && mig.player.lastLamp === true && Array.isArray(mig.player.home) && mig.v === G.SAVE_VERSION);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");

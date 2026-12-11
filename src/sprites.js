@@ -278,7 +278,7 @@ function tileImage(L, x, y, depth){
       if (!house) return open ? tm("tface" + (v & 1), () => wallFace({ ...th, brick: TOWN.stone }, v & 1)) : tm("ttop" + mask(), () => wallTop(th, mask()));
       return open ? tm("house" + (v & 1), () => houseFace(v & 1)) : tm("roof" + mask(), () => roofTile(mask()));
     }
-    if (t === T.SHOP){ const k = L.shopAt[i]; return tm("shop" + k, () => shopDoor(SHOPS[k].rgb)); }
+    if (t === T.SHOP){ const k = L.shopAt[i]; return tm("shop" + k, () => shopDoor(placeOf(k).rgb)); }
     if (t === T.LAMP) return tm("lamp" + near + v, () => lampPost(ground()));
     if (t === T.FIRE){ const night = !(typeof isDay === "function" && isDay()); return tm("fire" + night, () => campfire(cobbleTile(0), night)); }
     if (t === T.DOWN) return tm("tdown", () => stairsTile(th, true, grassTile(0)));
@@ -491,6 +491,7 @@ function icon(K, rgb, S = SR){
   else if (c === "wand" || c === "rod" || c === "staff"){ if (c === "staff"){ p.line(4, 15, 11, 1, col); p.line(5, 15, 12, 1, dark); p.disc(11, 2, 2, "#fe8"); } else { p.line(3, 13, 12, 3, col); p.line(4, 13, 13, 3, dark); p.disc(12, 3, 1, c === "rod" ? "#9cf" : "#fe8"); } }
   else if (c === "light"){ if (/lantern/.test(K.id)){ p.rect(5, 4, 6, 9, "#3a3a40"); p.rect(6, 5, 4, 7, "#ffd27a"); p.rect(7, 1, 2, 3, "#3a3a40"); } else { p.rect(7, 6, 2, 9, hex(LEATHER)); p.disc(8, 4, 2, "#fa3"); p.px(8, 2, "#ffd"); } }
   else if (c === "mushroom"){ p.rect(7, 9, 2, 5, "#ddc"); p.disc(8, 8, 4, col); p.clear(3, 9, 11, 4); p.rect(7, 9, 2, 5, "#ddc"); p.px(6, 6, "#fff"); }
+  else if (c === "spike"){ for (const x of [4, 8, 12]){ p.rect(x - 1, 3, 3, 2, "#8a8a94"); p.line(x, 5, x, 13, "#b4b4be"); p.px(x, 14, "#6a6a74"); } }
   else if (c === "food"){ p.disc(8, 9, 5, hex([0.75, 0.55, 0.3])); p.rect(4, 7, 8, 1, hex([0.9, 0.75, 0.45])); }
   else if (c === "gold"){ for (const [x, y] of [[5, 11], [9, 11], [7, 8], [11, 9], [7, 12]]){ p.disc(x, y, 2, shade([0.91, 0.72, 0.19], 4)); p.px(x - 1, y - 1, "#fff2a0"); } }
   else { const m = material(K.id) || { rgb }, mc = shade(m.rgb);   // armour: a small silhouette per slot

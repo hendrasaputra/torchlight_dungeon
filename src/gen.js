@@ -155,6 +155,9 @@ function generateTown(rng){
     for (let y = y0 - 1; y <= y0 + h && free; y++) for (let x = x0 - 1; x <= x0 + w && free; x++) if (tiles[at(x, y)] !== T.GROUND || Math.abs(y - street) <= 1) free = false;
     if (free){ building(x0, y0, w, h); houses.push({ x0, y0, w, h }); }
   }
+  // the first house is the delver's home: a door in its lower wall (the ground below is kept free), marked HOME in shopAt
+  let home = -1;
+  if (houses.length){ const H = houses[0]; home = at(H.x0 + (H.w >> 1), H.y0 + H.h - 1); tiles[home] = T.SHOP; shopAt[home] = HOME; }
   for (let x = 6; x < TW - 4; x += 12) for (const y of [street - 1, street + 1]) if (tiles[at(x, y)] === T.GROUND){ tiles[at(x, y)] = T.LAMP; lamps.push(at(x, y)); }
   // the great campfire in the middle of the main street
   const fire = at(TW >> 1, street); if (tiles[fire] === T.GROUND) tiles[fire] = T.FIRE;
@@ -163,7 +166,7 @@ function generateTown(rng){
   let down;
   do down = rng.pick(ground); while (Math.abs(Math.floor(down / MW) - street) < 3);
   tiles[down] = T.DOWN;
-  return { tiles, room, lit, rooms: [{ cells: ground.filter(i => i !== down) }], spot: () => down, lock: new Int8Array(MW * MH), trap: new Uint8Array(MW * MH), trapSeen: new Uint8Array(MW * MH), w: TW, h: TH, town: true, shops, shopAt, lamps, houses, street, fire: tiles[fire] === T.FIRE ? fire : -1 };
+  return { tiles, room, lit, rooms: [{ cells: ground.filter(i => i !== down) }], spot: () => down, lock: new Int8Array(MW * MH), trap: new Uint8Array(MW * MH), trapSeen: new Uint8Array(MW * MH), w: TW, h: TH, town: true, home, shops, shopAt, lamps, houses, street, fire: tiles[fire] === T.FIRE ? fire : -1 };
 }
 // Every cell a player can stand on, reached from the first room (closed, locked and secret doors, and rubble, count
 // as passable: they can all be opened, found or dug).

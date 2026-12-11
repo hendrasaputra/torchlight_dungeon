@@ -127,7 +127,16 @@ function fxSpell(x, y, elem, big = false){
 function fxLevelUp(m){ const a = posOf(m); fxRing(a.x, a.y, RAMPS.gold, 2.5, 0.6); twinkles(a.x + 0.5, a.y + 0.5, 24, RAMPS.gold, 0.6); for (const p of parts.slice(-24)) p.vz = rnd(2, 4); }
 function fxGold(x, y, n){ twinkles(x + 0.5, y + 0.5, 6, RAMPS.gold, 0.4); fxFloat(x, y, "+" + n, [1, 0.85, 0.35]); }
 function fxShrine(x, y){ fxRing(x, y, RAMPS.fire, 4, 0.8); embers(x + 0.5, y + 0.3, 10); twinkles(x + 0.5, y + 0.5, 8, RAMPS.light, 1.2); }
-function fxIris(){ if (!calm()) iris = 0; }
+// The iris closes on the level you leave (a picture of its last frame, iris -1 to 0), then opens on the new one (0 to 1).
+// close is false for a game that starts or a soul called back: there is no level to leave.
+let irisOld = null, irisAt = [0, 0], heroAt = [0, 0];
+function fxIris(close = true){
+  if (calm()) return;
+  iris = 0;
+  if (!close || !VWpx) return;
+  if (!irisOld || irisOld.width !== VWpx || irisOld.height !== VHpx) irisOld = newCanvas(VWpx, VHpx);
+  irisOld.getContext("2d").drawImage(cv, 0, 0); irisAt = heroAt; iris = -1;
+}
 // Is anything moving on screen? While nothing is, the game draws only a few frames a second (tick), which spares
 // a phone's battery: a turn-based game is mostly still. Ambient particles (dust, embers) do not count.
 let poke = false;   // something outside the game wants a frame now: the mouse moved, a key was pressed
@@ -311,6 +320,7 @@ function drawWorld(t, dt, real = dt){
     for (const [cx, cy, ex, ey] of [[sx - q, sy - q, 1, 1], [sx + w + q, sy - q, -1, 1], [sx - q, sy + w + q, 1, -1], [sx + w + q, sy + w + q, -1, -1]]){
       ctx.fillRect(Math.min(cx, cx + ex * L4), cy - (ey < 0 ? Z : 0), L4, Z); ctx.fillRect(cx - (ex < 0 ? Z : 0), Math.min(cy, cy + ey * L4), Z, L4); } }
   if (depth === 0) L.shops.forEach((sh, k) => { const x = sh.door % MW, y = Math.floor(sh.door / MW); if (!mem[sh.door]) return; const [sx, sy] = scr(x, y + (y < L.street ? -1 : 1.1)); label(sx + 8 * Z, sy + 10 * Z, (k + 1) + " " + SHOPS[k].name, "#f6e7c4", 0.62, true); });
+  if (depth === 0 && L.home >= 0 && mem[L.home]){ const [sx, sy] = scr(L.home % MW, Math.floor(L.home / MW) + 1.1); label(sx + 8 * Z, sy + 10 * Z, "Home", "#f6e7c4", 0.62, true); }
   for (const f of floats){ const [sx, sy] = scr(f.x, f.y - f.t * 0.9); ctx.globalAlpha = Math.min(1, (0.9 - f.t) * 3); label(sx + 8 * Z, sy - 2 * Z, f.text, hex(f.rgb), f.big ? (f.t < 0.12 ? 1.9 - f.t / 0.12 * 0.6 : 1.3) * 0.95 : 0.95, true); ctx.globalAlpha = 1; }
   const goal = tutGoal();   // the tutorial's goal: a pulsing ring on it, or an arrow at the edge pointing to it
   if (goal !== null){
@@ -327,8 +337,12 @@ function drawWorld(t, dt, real = dt){
   if (aiming){ const [sx, sy] = scr(posOf(player).x, posOf(player).y); ctx.strokeStyle = "#f0c04088"; ctx.lineWidth = Z; ctx.setLineDash([2 * Z, 2 * Z]); ctx.strokeRect(sx - 2 * Z, sy - 2 * Z, 20 * Z, 20 * Z); ctx.setLineDash([]); }
   if (hoverCell && state === "play" && !dlg){ const [hx, hy] = scr(...hoverCell), w = TS * Z;   // the cell under the mouse
     ctx.strokeStyle = aiming ? "#f0c040dd" : "#ffffff50"; ctx.lineWidth = Math.max(1, Z / 2); ctx.strokeRect(hx + 0.5, hy + 0.5, w - 1, w - 1); }
-  if (iris < 1){   // a new level opens around you
-    warmSprites(); iris = Math.min(1, iris + real / 0.5); const [px, py] = scr(posOf(player).x + 0.5, posOf(player).y + 0.5);
+  heroAt = scr(posOf(player).x + 0.5, posOf(player).y + 0.5);
+  if (iris < 0){   // the old level closes around where you stood (the new one is drawn behind it, unseen)
+    warmSprites(); iris = Math.min(0, iris + real / 0.25);
+    ctx.drawImage(irisOld, 0, 0); ctx.fillStyle = "#000"; ctx.beginPath(); ctx.rect(0, 0, VWpx, VHpx); ctx.arc(irisAt[0], irisAt[1], 10 * Z + Math.hypot(VWpx, VHpx) * iris * iris, 0, 7); ctx.fill("evenodd"); }
+  else if (iris < 1){   // a new level opens around you
+    warmSprites(); iris = Math.min(1, iris + real / 0.5); const [px, py] = heroAt;
     ctx.fillStyle = "#000"; ctx.beginPath(); ctx.rect(0, 0, VWpx, VHpx); ctx.arc(px, py, 10 * Z + Math.hypot(VWpx, VHpx) * iris * iris, 0, 7); ctx.fill("evenodd"); }
 }
 // Text on the map in the same pixels as everything else: written once at SR pixels a unit, each pixel wholly there or
