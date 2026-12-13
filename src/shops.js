@@ -4,21 +4,21 @@
 const SHOPS = [
   { name: "General Store", keeper: "Odda the Provisioner", greed: 1.1, rgb: [1.3, 1.1, 0.6], size: [12, 16], always: ["torch", "ration", "oil"],
     sells: ["ration", "jerky", "biscuit", "honeycake", "torch", "lantern", "oil", "spike", "cloak", "furcloak", "dart", "arrow", "shot", "bolt", "sling", "shovel", "pick"],
-    buys: ["food", "light", "flask", "spike", "cloak", "ammo", "dart"], hello: ["Need anything for the road, dear?", "Torches, food and oil: all you need down there.", "Mind you come back."] },
+    buys: ["food", "light", "flask", "spike", "cloak", "ammo", "dart"], hello: ["Need anything for the road, dear? You look half-fed.", "Torches, food and oil: all you need down there, and more than most take.", "Mind you come back, now. I keep a candle in the window."] },
   { name: "Armoury", keeper: "Bram Ironside", greed: 1.2, rgb: [0.8, 0.85, 1.1], size: [10, 14], cats: ["body", "shield", "head", "hands", "feet"], maxDepth: 14,
-    buys: ["body", "shield", "head", "hands", "feet", "cloak"], hello: ["Good steel saves lives.", "Try it on. It's the only way to know.", "Dents are extra."] },
+    buys: ["body", "shield", "head", "hands", "feet", "cloak"], hello: ["Good steel saves lives. Stonekin steel saves more.", "Try it on. Armour that does not fit is only weight.", "Dents are extra."] },
   { name: "Weaponsmith", keeper: "Kessa Edgewright", greed: 1.25, rgb: [1.2, 0.7, 0.5], size: [10, 14], cats: ["weapon", "bow", "ammo"], maxDepth: 14,
-    buys: ["weapon", "bow", "ammo", "dart"], hello: ["Every blade here is sharp. I checked.", "Point the sharp end away from you.", "Bring me something good from below."] },
+    buys: ["weapon", "bow", "ammo", "dart"], hello: ["Every blade here is sharp. I checked.", "Point the sharp end at the other fellow. You would be surprised how many forget.", "Bring me something good from below, and I will pay what it is worth. Nearly."] },
   { name: "Temple", keeper: "Sister Ilvane", greed: 1.15, rgb: [1.3, 1.2, 0.9], size: [10, 14], always: ["heal", "hbook1"],
     sells: ["hbook1", "hbook2", "heal", "bigheal", "pclear", "ppoisoncure", "sbless", "schant", "suncurse", "srecall", "mace", "flail", "morningstar", "warhammer"],
-    buys: ["potion", "scroll", "book", "tome"], hello: ["May your light never fail.", "The flame keeps watch over all of us.", "Rest here a while, if you need."] },
+    buys: ["potion", "scroll", "book", "tome"], hello: ["May your light never fail.", "The Lamp has burned since Caedra's day. It will not go out on mine.", "Sit by the Lamp a while. The dark can wait an hour."] },
   { name: "Alchemist", keeper: "Thorne Vialkeeper", greed: 1.3, rgb: [0.7, 1.2, 0.8], size: [10, 15], always: ["heal", "sident", "srecall"],
     sells: ["heal", "bigheal", "pfire", "pcold", "pinfra", "phero", "pspeed", "sident", "slight", "sphase", "smap", "sobj", "smon", "sfood", "srecall", "senchhit", "senchdam", "senchac", "stele", "sfind"],
-    buys: ["potion", "scroll"], hello: ["Don't touch the green ones.", "Every bottle has a story. Some of them explode.", "Read the label. Then read it again."] },
+    buys: ["potion", "scroll"], hello: ["Don't touch the green ones.", "Every bottle has a story. Some of them explode.", "Read the label. Yes, it is in my cipher. Read it again."] },
   { name: "Magic Shop", keeper: "Maelis of the Blue Door", greed: 1.4, rgb: [0.8, 0.7, 1.4], size: [8, 12],
     always: ["abook1"], sells: ["abook1", "abook2", "wmissile", "wsleep", "wslow", "wconf", "wstink", "wlight", "wmud", "tlight", "tdetmon", "tdetobj", "tcure", "rillum", "rlight", "robj",
       "rprot", "rfire", "rcold", "racc", "rdam", "adigest", "ainfra", "acha"],
-    buys: ["wand", "staff", "rod", "ring", "amulet", "book"], hello: ["Everything here does something. Mostly what it should.", "Charges not included. Well, some are.", "Ah, a customer with taste."] }
+    buys: ["wand", "staff", "rod", "ring", "amulet", "book"], hello: ["Everything here does something. Mostly what it should.", "Charges not included. Well, some are.", "Ah, a customer with taste. Or with gold; I am not proud."] }
 ];
 // The delver's home in town (shopAt says HOME at its door): a place to leave things, kept with the character.
 const HOME = 6, HOME_PLACE = { name: "Home", rgb: [0.9, 0.75, 0.55] }, HOME_SIZE = 24;

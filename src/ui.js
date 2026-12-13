@@ -389,21 +389,21 @@ function studyDialog(can){ openDialog({ title: "Study which spell?", cols: [can.
 let shopNow = -1, haggleNo = false;   // haggleNo: this keeper has turned you down once this visit
 // Phase 13: as the cage fails, two keepers leave and the rest shutter at dusk; a flame you carry can go to the
 // Eternal Lamp (the Temple) or be sold to the Lantern Guild (through the General Store).
-const DARK_HELLO = ["Have you seen how dark the nights are now?", "We close early these days. You understand.", "Every night the lamps fail a little sooner.", "Do something about the dark, would you?"];
+const DARK_HELLO = ["Have you seen the nights? Black as a coal sack.", "We close early these days. You understand.", "The lamps fail a little sooner every night.", "Do something about the dark, would you? You're paid to."];
 function openShop(i){
   if (i === HOME) return homeDialog(0, [0, 0]);
   const S = SHOPS[i], shade = townShade(player.rings); msgs = [];
-  if (shade >= 2 && (i === 1 || i === 5)){ say("The " + S.name + " stands empty and dark: " + S.keeper + " has left Lanternhollow."); return; }
-  if (shade >= 2 && !isDay()){ say("The shutters of the " + S.name + " are down. No one opens after dark now."); return; }
+  if (shade >= 2 && (i === 1 || i === 5)){ say("The " + S.name + " stands empty and dark: " + S.keeper + " has packed up and left Lanternhollow."); return; }
+  if (shade >= 2 && !isDay()){ say("The shutters of the " + S.name + " are down. No one unbars a door after dark now."); return; }
   sfx("shop");
   const open = () => { say("You enter the " + S.name + ". " + S.keeper + ": \"" + rng.pick(shade ? DARK_HELLO : S.hello) + "\""); shopNow = i; haggleNo = false; shopDialog(i, 0, [0, 0]); };
   const k = player.flame;
   if (!k || (i !== 3 && i !== 0)) return open();
   const done = msg => { player.flame = null; closeDialog(); msgs = []; say(msg); open(); };
   openDialog({ title: i === 3 ? "The Eternal Lamp" : "The Lantern Guild's counter", side: false, onBack: () => { closeDialog(); open(); },
-    head: `<p class="lore">${i === 3 ? "Sister Ilvane sees the flame in your light and holds out her hands. Given to the Eternal Lamp, it makes the temple stronger: Word of Recall comes faster, and her healing costs less."
-      : "Odda leans over the counter. \"The Lantern Guild pays well for a shrine's flame, dear, and asks no questions about where it came from.\""} It is a flame of ${esc(ringName(k))}.</p>`,
-    cols: [[i === 3 ? { label: "Give the flame to the Eternal Lamp", select: () => { player.offerings = (player.offerings || 0) + 1; sfx("light"); done("The flame joins the Eternal Lamp, which burns a little taller."); } }
+    head: `<p class="lore">${i === 3 ? "Sister Ilvane sees the flame in your light and holds out her hands, as she has done for every delver who ever came back. Given to the Eternal Lamp, it makes the temple stronger: Word of Recall comes faster, and her healing costs less."
+      : "Odda leans over the counter. \"The Lantern Guild pays well for a shrine's flame, dear, and never asks where it came from. Nobody likes the answer.\""} It is a flame of ${esc(ringName(k))}.</p>`,
+    cols: [[i === 3 ? { label: "Give the flame to the Eternal Lamp", select: () => { player.offerings = (player.offerings || 0) + 1; sfx("light"); done("The flame joins the Eternal Lamp, and the old fire stands a little taller."); } }
       : { label: "Sell the flame", right: flamePrice(k) + " gold", select: () => { player.gold += flamePrice(k); player.flamesSold = (player.flamesSold || 0) + 1; sfx("gold"); done("The Lantern Guild pays you " + flamePrice(k) + " gold for the flame."); } },
       { label: "Keep it", select: () => { closeDialog(); open(); } }]] });
 }
@@ -411,10 +411,10 @@ function openShop(i){
 function shrineDialog(i){
   const t = L.tiles[i], p = player;
   if (t === T.LASTLAMP){
-    const sure = () => openDialog({ title: "Take the Last Lamp?", side: false, onBack: closeDialog, head: `<p class="lore">If you take it, Morrowgloom breaks loose, and every light in the world goes out. There is no coming back from this.</p>`,
+    const sure = () => openDialog({ title: "Take the Last Lamp?", side: false, onBack: closeDialog, head: `<p class="lore">Take it, and Morrowgloom breaks loose, and every light in the world goes out, hearth and star alike. There is no coming back from this.</p>`,
       cols: [[{ label: "No, leave it burning", select: closeDialog }, { label: "Yes, take it", select: () => { closeDialog(); act(() => { takeLastLamp(); return true; }); } }]] });
     return openDialog({ title: "The Last Lamp", side: false, onBack: closeDialog,
-      head: `<p class="lore">A great crystal, taller than you, blazing on its own in the raw rock. The last Keepers lit it before they left, and while it burns, Morrowgloom cannot leave the Pit. ${p.cage ? "Around it, the shrines of the Unlit Ring burn again." : "Relight the cold shrines of the Unlit Ring around it, and the cage will be finished at last."}</p>`,
+      head: `<p class="lore">A great crystal, taller than you, blazing alone in the raw rock. The last Keepers lit it ere they left, and while it burns, Morrowgloom cannot leave the Pit. ${p.cage ? "Around it, the shrines of the Unlit Ring burn again, as Caedra meant them to." : "Relight the cold shrines of the Unlit Ring around it, and the cage will be finished at last."}</p>`,
       cols: [[{ label: "Leave it burning", select: closeDialog }, { label: "Take the Last Lamp", right: "frees Morrowgloom", select: sure }]] });
   }
   const k = ringHere(), lit = t === T.SHRINE_LIT, rows = [];
@@ -430,7 +430,7 @@ function shrineDialog(i){
   }
   rows.push({ label: "Leave it", select: closeDialog });
   openDialog({ title: lit ? "A burning shrine" : "A cold shrine", side: false, onBack: closeDialog, cols: [rows],
-    head: `<p class="lore">${lit ? "Its flame has burned here for longer than anyone remembers, holding the dark below this ring." : "Its bowl is cold and dry. Every shrine lit holds the dark a little further down."} ${esc(cap(ringName(k)))} burns at ${Math.round(p.rings[k])} of 100.</p>` });
+    head: `<p class="lore">${lit ? "Its flame has burned here longer than anyone remembers, and the dark of this ring lies still beneath it." : "Its bowl is cold, and soot-black, and dry. Every shrine lit holds the dark a little further down."} ${esc(cap(ringName(k)))} burns at ${Math.round(p.rings[k])} of 100.</p>` });
 }
 function shopDialog(i, c, at){
   const S = SHOPS[i], stock = shops[i].stock, cha = player.stats.cha;
@@ -458,7 +458,7 @@ function haggle(i, it, buying, c){
   const ask = buying ? shopPrice(i, it) : sellPrice(it, S, player.stats.cha), offer = buying ? Math.max(1, Math.round(ask * (1 - HAGGLE))) : Math.floor(ask * (1 + HAGGLE));
   if (offer === ask) return done(0);   // too cheap to haggle over
   const tryIt = () => {
-    if (rng.chance(haggleChance(S, player.stats.cha))){ msgs = []; say(S.keeper + ": \"Fine. " + offer + " it is.\""); return done(HAGGLE); }
+    if (rng.chance(haggleChance(S, player.stats.cha))){ msgs = []; say(S.keeper + ": \"Fine. " + offer + " it is, and you've robbed me.\""); return done(HAGGLE); }
     haggleNo = true; msgs = []; say(S.keeper + ": \"" + ask + ", and not a copper " + (buying ? "less" : "more") + ".\""); shopDialog(i, c, at);
   };
   openDialog({ title: (buying ? "Buy " : "Sell ") + shopName({ ...it, n: 1 }), side: false, onBack: () => shopDialog(i, c, at),
@@ -484,7 +484,7 @@ function menuDialog(){
     { label: "Hall of fame", select: fameDialog },
     { label: "The illustrated lore", right: "opens in a new tab", select: () => window.open("lore/", "_blank", "noopener") },
     ...(state === "play" && depth === 0 ? [{ label: "Retire from delving", right: "ends this game", select: () => openDialog({ title: "Retire from delving?", side: false, onBack: menuDialog,
-      head: `<p class="lore">You leave Lanternhollow for good, alive. ${player.gold >= 50000 || (player.flamesSold || 0) >= 5 ? "With your fortune, it will be remembered as a rich retirement." : "The Deep will go on without you."}</p>`,
+      head: `<p class="lore">You leave Lanternhollow for good, alive. ${player.gold >= 50000 || (player.flamesSold || 0) >= 5 ? "With your fortune, the alehouses will call it a rich retirement, and envy you." : "The Deep will go on without you, as it went on before."}</p>`,
       cols: [[{ label: "No, keep delving", select: menuDialog }, { label: "Yes, retire", select: () => { closeDialog(); retire(); } }]] }) }] : []),
     ...(state === "play" ? [{ label: "Export this character to a file", select: () => { closeDialog(); exportSave(); } }, { label: "Character dump", right: "a text file", select: () => { closeDialog(); download(player.name + ".txt", characterDump()); } },
       { label: "Save and quit", select: () => { saveGame(); closeDialog(); toTitle(); } }] : [])
@@ -510,7 +510,7 @@ function eraseDialog(){
 function soulDialog(price, twist){
   const p = player, where = depth ? "at " + depthName(depth) : "in the town";
   openDialog({ title: "Your soul slips away", side: false, onBack: () => {}, noEsc: true,
-    head: (twist ? `<p class="lore gold">${esc(twist)}</p>` : "") + `<p class="lore">Killed by ${esc(killer)} ${where}. Your share of the First Fire rises towards the stars, but the Eternal Lamp in Lanternhollow still holds a thread of it. Sister Ilvane can call you back to the temple for <b class="gold">${price} gold</b>. You have ${p.gold}. Each time it costs more.</p>`,
+    head: (twist ? `<p class="lore gold">${esc(twist)}</p>` : "") + `<p class="lore">Killed by ${esc(killer)} ${where}. Your spark of the First Fire rises towards the stars, but the Eternal Lamp in Lanternhollow still holds a thread of it, and Sister Ilvane has not let go. She can call you back to the temple for <b class="gold">${price} gold</b>. You have ${p.gold}. Each time it costs more.</p>`,
     cols: [[{ label: "Restore my soul", right: price + " gold", off: p.gold < price, select: () => { closeDialog(); restoreSoul(price); } }, { label: "Let go", right: "the hall of fame", select: () => { closeDialog(); bury(); } }]],
     note: "Your save waits on your answer: letting go erases it" });
 }
@@ -538,12 +538,12 @@ function helpDialog(){
     ["Resting", "R rests until you are healed, but only in Lanternhollow: the dark will not let you sleep below. Down there, drink (D) or pray, or climb home."],
     ["Death", "The game saves as you play. If you die with enough gold, Sister Ilvane can call your soul back to the temple; the price rises with your level and every time. Otherwise death is for good, and the hall of fame keeps your story."],
     ["Guidance", "Sister Ilvane walks a new delver through a first trip, and short key hints show what to press. The menu turns both on or off."]];
-  const world = [["The Gloam and the First Fire", "Before the world there was only dark. A first fire burned it back; every light since is a spark of it."],
-    ["Morrowgloom", "The last of that dark, trapped under the world at 2,500 ft. It does not think. It only hungers for light, and eats it."],
-    ["The Lampway", "The dungeon is a cage of light built downward, ring under ring of lamp-shrines, to keep Morrowgloom down. It is failing."],
-    ["The rings", "Stone, Roots, Rest, Forges and Glass, then the Pit, and below it the Unlit Ring the Keepers never finished."],
-    ["Lanternhollow", "The town over the dungeon's mouth. Since the Guttering its torches lean towards the Hollow Gate."],
-    ["Why you are here", "The Keepers have called for anyone who can carry a light and a blade. The Lore tab (K) gathers what you learn."]];
+  const world = [["The Gloam and the First Fire", "Before the world there was only the dark. A first fire burned it back, and every light since is a spark of that fire."],
+    ["Morrowgloom", "The last of that dark, caught under the world at 2,500 ft. Thought it has none, only hunger, and what it hungers for is light."],
+    ["The Lampway", "The dungeon is a cage of light, built downward ring under ring of lamp-shrines to keep Morrowgloom down. And it is failing."],
+    ["The rings", "Stone, Roots, Rest, Forges and Glass, then the Pit, and below it the Unlit Ring, which the Keepers never finished."],
+    ["Lanternhollow", "The town over the dungeon's mouth. Since the Guttering its torches all lean towards the Hollow Gate, and no one will say why aloud."],
+    ["Why you are here", "The Keepers have called for anyone who can carry a light and a blade, and you came. The Lore tab (K) gathers what you learn."]];
   openDialog({ title: "Help · " + KEYSETS[keySet], heads: ["Keys", "How to play", "The world"], cols: [(keySet === "modern" ? modern : classic).map(([a, b]) => ({ html: `<kbd>${esc(a)}</kbd> ${esc(b)}` })),
     guide.map(([a, b]) => ({ html: `<b class="gold">${esc(a)}</b><br><span class="dim">${esc(b)}</span>` })), world.map(([a, b]) => ({ html: `<b class="gold">${esc(a)}</b><br><span class="dim">${esc(b)}</span>` }))],
     side: false, wide: true, onBack: closeDialog, note: "Change the key set in the menu" });

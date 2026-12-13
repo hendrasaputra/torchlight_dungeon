@@ -16,30 +16,30 @@ const kb = (ks, a) => { const k = tutKey(ks, a); return /^(the |walk )/.test(k) 
 // Each step: text(p, ks), done(p, f, d), and optionally only(p) (who it is for), when(p) (shown only while true) and
 // goal() (where the marker points). f: the step flags set by tutNote; d: the current depth.
 const TUT_STEPS = [
-  { id: "hurt", optional: true, when: p => p.hp < p.mhp * 0.6, text: (p, ks) => depth ? `You are hurt. Press ${kb(ks, "drink")} to drink a healing potion. You can only rest in town: climb back up and press ${kb(ks, "rest")} there.` : `You are hurt. Press ${kb(ks, "rest")} to rest here in town until you are healed.`, done: () => false },
-  { id: "look", text: (p, ks) => `First, look at yourself. ${kb(ks, "char")} shows what you wear, and ${kb(ks, "pack")} what you carry.`, done: (p, f) => f.char && f.pack },
-  { id: "shop", text: (p, ks) => `Visit the General Store, door 1: walk into it and press [Enter] on a flask of oil or a spare torch to buy it. The Armoury (2) and Weaponsmith (3) sell better gear when you have the gold.`,
+  { id: "hurt", optional: true, when: p => p.hp < p.mhp * 0.6, text: (p, ks) => depth ? `You're bleeding, delver. Press ${kb(ks, "drink")} to drink a healing potion. The dark lets no one sleep below: climb home and press ${kb(ks, "rest")} there.` : `You're hurt, and this is the place for it. Press ${kb(ks, "rest")} to rest here in town until you mend.`, done: () => false },
+  { id: "look", text: (p, ks) => `Let me look at you first. Press ${kb(ks, "char")} to see what you wear, and ${kb(ks, "pack")} for what you carry. Less than you think.`, done: (p, f) => f.char && f.pack },
+  { id: "shop", text: (p, ks) => `Go to the General Store, door 1: walk into it and press [Enter] on a flask of oil or a spare torch to buy it. The Armoury (2) and Weaponsmith (3) will be glad of you once you have gold.`,
     done: (p, f) => f.bought, goal: () => depth === 0 && L.shops ? L.shops[0].door : null },
   { id: "spell", only: p => !!CLASS[p.cls].realm, text: (p, ks) => { const S = SPELL[p.spells[0]], what = CLASS[p.cls].realm === "holy" ? "prayer" : "spell";
       return S ? (ks === "modern" ? `You know the ${what} ${S.name}: ${S.desc}. ${kb(ks, "ready")} chooses which ${what} is ready, and ${kb(ks, "cast")} casts it${S.aim ? " at your target" : ""}.` : `You know the ${what} ${S.name}: ${S.desc}. Press ${kb(ks, "cast")} to cast from your book.`)
-        : `You will learn your first ${what} at level ${spellLevel(firstSpell(CLASS[p.cls]), CLASS[p.cls])}. Open the book tab (B) to see what is coming.`; },
+        : `Your first ${what} comes at level ${spellLevel(firstSpell(CLASS[p.cls]), CLASS[p.cls])}. Patience. Open the book tab (B) to see what is coming.`; },
     done: (p, f) => f.readied || f.cast || !p.spells.length },
-  { id: "stairs", text: (p, ks) => `Now find the stairs down; the marker shows the way. Move with ${kb(ks, "move")}, stand on the stairs and press ${kb(ks, "down")}.`,
+  { id: "stairs", text: (p, ks) => `Now the stairs down; the marker shows the way. Move with ${kb(ks, "move")}, stand on the stairs and press ${kb(ks, "down")}. Mind the first step.`,
     done: (p, f, d) => d > 0 || p.maxDepth > 0, goal: () => depth === 0 ? L.spot() : null },
   { id: "rat", text: (p, ks) => { const C = p.cls;
-      const how = C === "wayfinder" ? `Press ${kb(ks, "attack")} to shoot it with your sling from where you stand.` : C === "delver" ? `Creep up while it sleeps: a Delver strikes a sleeping foe twice as hard. Walk into it.`
+      const how = C === "wayfinder" ? `Press ${kb(ks, "attack")} to shoot it with your sling from where you stand.` : C === "delver" ? `Creep up while it sleeps: a Delver strikes a sleeping foe twice as hard. Walk into it. Quietly.`
         : p.spells.some(id => SPELL[id].aim) && ks === "modern" ? `Press ${kb(ks, "cast")} to cast ${SPELL[p.spells.find(id => SPELL[id].aim)].name} at it, or walk into it to fight.` : `Walk into it to fight${ks === "modern" ? `, or press ${kb(ks, "attack")}` : ""}.`;
-      return `A cave rat sleeps in this room. ${kb(ks, "target")} targets it. ${how}`; },
+      return `A cave rat sleeps in this room; start small. ${kb(ks, "target")} targets it. ${how}`; },
     done: (p, f) => f.killed, goal: () => { const m = mons.find(m => m.tutorial); return m ? idx(m.x, m.y) : null; } },
-  { id: "shrine", text: (p, ks) => `A cold shrine lamp stands in this room: the rings of the Lampway hold the dark down only while their shrines burn. Walk into it and pour in the flask of oil I gave you. Every shrine you light makes its ring brighter.`,
+  { id: "shrine", text: (p, ks) => `A cold shrine lamp stands in this room. The rings of the Lampway hold the dark down only while their shrines burn. Walk into it and pour in the flask of oil I gave you. Each one you light, the ring burns brighter.`,
     done: (p, f) => f.relit || p.maxDepth >= 2, goal: () => { if (!depth) return null; let best = null, bd = 99; for (let i = 0; i < MW * MH; i++) if (L.tiles[i] === T.SHRINE && mem[i]){ const k = dist(i % MW, Math.floor(i / MW), player.x, player.y); if (k < bd){ bd = k; best = i; } } return best; } },
-  { id: "grab", text: (p, ks) => `Things lie about down here. Stand on one and press ${kb(ks, "grab")} to pick it up; gold you pick up just by walking over it.`,
+  { id: "grab", text: (p, ks) => `The dead leave things lying about down here. Stand on one and press ${kb(ks, "grab")} to pick it up; gold comes to you if you only walk over it.`,
     done: (p, f, d) => f.picked || p.maxDepth >= 2, goal: () => { let best = null, bd = 99; for (const f of floor) if (f.seen && f.it.k !== "gold"){ const k = dist(f.x, f.y, player.x, player.y); if (k < bd){ bd = k; best = idx(f.x, f.y); } } return best; } },
-  { id: "onward", text: (p, ks) => `Your light burns down as you go; ${kb(ks, "fuel")} lights a fresh torch. Go deeper by the stairs down (${kb(ks, "down")}), or climb back to town (${kb(ks, "up")} on the stairs up) to rest and shop.`,
+  { id: "onward", text: (p, ks) => `Your light burns down as you go; ${kb(ks, "fuel")} lights a fresh torch. Go deeper by the stairs down (${kb(ks, "down")}), or climb home (${kb(ks, "up")} on the stairs up) to rest and shop. Home is no shame.`,
     done: (p, f) => p.maxDepth >= 2 || f.returned, goal: () => { if (depth === 0) return null; let best = null, bd = 99; for (let i = 0; i < MW * MH; i++) if (mem[i] && L.tiles[i] === T.DOWN){ const k = dist(i % MW, Math.floor(i / MW), player.x, player.y); if (k < bd){ bd = k; best = i; } } return best; } }
 ];
-const TUT_WELCOME = "Welcome to Lanternhollow, delver. I am Sister Ilvane, keeper of the Eternal Lamp. The dungeon under this town is a cage of light, and it is failing: something below is eating the lamps. Go down, bring back what you can, and come back alive. Let me walk you through your first trip.";
-const TUT_FAREWELL = "You are on your own now, delver. Morrowgloom waits at 2,500 ft, and the deep gets darker every year. The Lore tab keeps what you learn, and ? shows every key. Keep it lit.";
+const TUT_WELCOME = "Welcome to Lanternhollow, delver. I am Sister Ilvane, keeper of the Eternal Lamp, and I sent the call you answered. The dungeon under this town is a cage of light, and it is failing: something below eats the lamps, one by one. Go down, bring back what you can, and come back alive; the last part matters most. Let me walk you through your first trip.";
+const TUT_FAREWELL = "You are on your own now, delver, as we all are in the end. Morrowgloom waits at 2,500 ft, and the deep grows darker every year. The Lore tab keeps what you learn, and ? shows every key. Keep your light lit.";
 
 const guidanceOn = () => store.get("guidance", "1") === "1";
 const tutActive = () => !!(player && player.tut && !player.tut.finished && guidanceOn() && state === "play");
@@ -68,9 +68,9 @@ function tutBegin(){
   if (store.get("tutorialSeen") === "1" || !guidanceOn()) return;
   player.tut = { flags: {}, done: {}, ratDone: false, finished: false };
   openDialog({ title: "Sister Ilvane", head: `<p class="lore">${esc(TUT_WELCOME)}</p>`, side: false, onBack: tutSkip,
-    cols: [[{ label: "Begin", select: () => { closeDialog(); carry(plainItem("oil")); say("Sister Ilvane gives you a flask of oil. \"For the shrines below. You'll see.\""); } }, { label: "Skip: I know how to play", select: tutSkip }]], note: "You can skip it · the menu's Guidance option turns it back on" });
+    cols: [[{ label: "Begin", select: () => { closeDialog(); carry(plainItem("oil")); say("Sister Ilvane gives you a flask of oil. \"For the shrines below, not your supper. You'll see.\""); } }, { label: "Skip: I know how to play", select: tutSkip }]], note: "You can skip it · the menu's Guidance option turns it back on" });
 }
-function tutSkip(){ if (player) player.tut = null; store.set("tutorialSeen", "1"); closeDialog(); msgs = []; say("Good luck down there, delver."); }
+function tutSkip(){ if (player) player.tut = null; store.set("tutorialSeen", "1"); closeDialog(); msgs = []; say("\"Go carefully, delver,\" says Sister Ilvane. \"Come back.\""); }
 // The menu's Guidance option: off hides the charge and the hints; on brings them back (and the charge, if this
 // character never had one or finished it, starting from what is not done yet).
 function setGuidance(on){

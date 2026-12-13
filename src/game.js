@@ -138,9 +138,9 @@ function newLevel(d, stairs = false, fresh = false){
     for (let k = 0, n = dark ? 2 : 5 + rng.int(4) + (wasDay ? 0 : 3); k < n; k++) spawnMonster(false);
     if (dark) for (let k = 0, n = 1 + rng.int(shade); k < n; k++) spawnMonster(false, MON.shade, freeSpot(10));
     updateSight();
-    say(from > 0 ? "You climb out into the town of Lanternhollow." : "You stand in Lanternhollow, a town above the dungeon. The shops are numbered 1 to 6.");
-    say(wasDay ? "It is daytime." : dark ? "It is night, and the lamps of Lanternhollow will not light. Shades walk the streets." : "It is night; the lamps are lit.");
-    if (wasDay && shade) say(shade > 1 ? "The town is afraid: two shops stand empty, and the rest shutter at dusk." : "People say the lamps fail at night now.");
+    say(from > 0 ? "You climb out into the town of Lanternhollow." : "You stand in Lanternhollow, the town above the dungeon's mouth. The shops are numbered 1 to 6.");
+    say(wasDay ? "It is daytime." : dark ? "It is night, and the lamps of Lanternhollow will not light. Shades walk the streets, and doors stay barred." : "It is night; the lamplighters have done their round.");
+    if (wasDay && shade) say(shade > 1 ? "The town is afraid: two shops stand empty, and the rest bar their shutters at dusk." : "People say the lamps fail at night now, and say it quietly.");
     saveGame();
     return;
   }
@@ -156,7 +156,7 @@ function newLevel(d, stairs = false, fresh = false){
   for (let k = 0, n = 8 + rng.int(6); k < n; k++) dropAt(freeSpot(0), rng.chance(0.35) ? { k: "gold", n: rng.range(8, 25) * d } : loot(d));
   updateSight(); digging = null;
   if (d === 1) tutFirstRoom();
-  say(d === 1 && from === 0 ? "You enter the dungeon at 50 ft. Your torch hisses in the damp air." : "You are now at " + feet(d) + " ft.");
+  say(d === 1 && from === 0 ? "You enter the dungeon at 50 ft. Your torch hisses in the damp, and the town's noise is gone." : "You are now at " + feet(d) + " ft.");
   levelFeeling(d);
   saveGame();
 }
@@ -184,7 +184,7 @@ function ringChanged(msg){
   if (msg) say(msg);
   if (worldDark(player.rings, player.lastLamp)) return worldGoesDark();
   if (!player.cage && cageFinished(player.rings, player.lastLamp)){ player.cage = true; sfx("levelup");
-    say("Every ring of the Lampway burns at full light, the Unlit Ring too. The cage is finished, and Morrowgloom is held for good. You have won!"); }
+    say("Every ring of the Lampway burns at full light, the Unlit Ring too. Caedra's cage is finished at last, and Morrowgloom is held for good. You have won!"); }
 }
 const ringWord = k => cap(ringName(k)) + " (" + Math.round(player.rings[k]) + ")";
 function lightShrine(i, how){
@@ -203,7 +203,7 @@ function takeLastLamp(){ player.lastLamp = false; ringChanged(); }
 function worldGoesDark(){
   if (state !== "play") return;
   killer = "the dark, when Morrowgloom broke loose"; player.ending = "dark"; msgs = [];
-  say("Far below, the last light holding the cage goes out. Morrowgloom rises, and every light in the world goes with it.");
+  say("Far below, the last light holding the cage goes out. Morrowgloom rises, and every light in the world goes with it, hearth and lamp and star.");
   sfx("death"); audio.music(null); bury();
 }
 // On a new level, the dark gathers by its shrines: more the dimmer the ring.
@@ -220,7 +220,7 @@ function gatherDark(d, light){
 function retire(){
   const p = player; p.ending = p.gold >= 50000 || (p.flamesSold || 0) >= 5 ? "rich" : "retired";
   killer = p.ending === "rich" ? "nothing: retired rich, while the world grew darker" : "nothing: retired from delving";
-  msgs = []; say(p.ending === "rich" ? "You leave Lanternhollow with a fortune in carried light. Behind you, the town's lamps burn a little lower." : "You hang up your lantern and leave the Deep to others.");
+  msgs = []; say(p.ending === "rich" ? "You leave Lanternhollow with a fortune in carried light. Behind you, the town's lamps burn a little lower, and no one waves." : "You hang up your lantern on a nail by the door, and leave the Deep to others.");
   sfx("shop"); audio.music(null); bury();
 }
 const depthName = d => d ? feet(d) + " ft" : "the town";
@@ -386,7 +386,7 @@ function kill(m, name, delay = 0){
   mons.splice(mons.indexOf(m), 1); player.kills++; player.slain[m.K.id] = (player.slain[m.K.id] || 0) + 1; lore(m.K).kills++; saveLore();
   if (target === m) target = null;
   gainExp(m.K.exp * m.K.depth / player.lvl);
-  if (m.K.boss){ player.won = true; say("The darkness shudders and comes apart. Morrowgloom is no more, and the deep grows a little lighter."); say("You have won! The dungeon goes on below, if you wish to keep delving."); }
+  if (m.K.boss){ player.won = true; say("The darkness shudders and comes apart. Morrowgloom is no more, and the lights it swallowed go home, and the deep grows a little lighter."); say("You have won! The dungeon goes on below, if you wish to keep delving."); }
   remains(m, delay);
 }
 // What a dead monster leaves: its drops, what it carried, and a burst of bits.
@@ -484,7 +484,7 @@ function work(x, y){
   say(t === T.RUBBLE ? "You have cleared the rubble." : "You have dug through the rock.");
   if (t === T.MAGMA_T || t === T.QUARTZ_T){ dropAt(i, { k: "gold", n: rng.range(10, 30) * depth * (t === T.QUARTZ_T ? 2 : 1) }); floor[floor.length - 1].seen = true; say("You have found something!");
     if (rng.chance(0.25)){ dropAt(i, plainItem("crystal")); floor[floor.length - 1].seen = true; const k = ringHere(); dimRing(player.rings, k, DIG_CRYSTAL);
-      ringChanged("A glow crystal glitters in the broken rock: old lamplight, set into stone. " + ringWord(k) + " is a little dimmer for it."); } }
+      ringChanged("A glow crystal glitters in the broken rock: old lamplight, gone hard in the stone. " + ringWord(k) + " is a little dimmer for it."); } }
   else if (t === T.RUBBLE && rng.chance(0.08)){ dropAt(i, loot(depth)); floor[floor.length - 1].seen = true; say("You have found something in the rubble!"); }
   return true;
 }
@@ -497,7 +497,7 @@ function repeatWork(x, y, granite){
 }
 // T: dig in a direction, through anything but the town and the dungeon's edge.
 function tunnelKey(){
-  if (depth === 0){ msgs = []; say("The townsfolk would not thank you for digging up their town."); return; }
+  if (depth === 0){ msgs = []; say("The townsfolk would not thank you for digging up their cobbles."); return; }
   aimText = "Dig. Arrows: a direction · Esc: cancel"; refreshUI();
   aiming = (tx, ty) => { const x = player.x + Math.sign(tx - player.x), y = player.y + Math.sign(ty - player.y);
     if (workAt(x, y, true) && !L.trap[idx(x, y)]) repeatWork(x, y, true); else say("There is nothing to dig there."); return false; };
@@ -591,8 +591,8 @@ function unlockLore(id){
 function levelFeeling(d){
   const R = ringOf(d); say(rng.pick(R.feel)); unlockLore("ring-" + R.id);
   const danger = mons.reduce((s, m) => s + (m.K ? Math.max(0, m.K.depth - d) + (m.K.unique ? 8 : 0) + (m.K.boss ? 30 : 0) : 0), 0);
-  say(danger > 40 ? "Your torch gutters as if afraid. Something terrible waits here." : danger > 20 ? "The air is thick with menace." : danger > 10 ? "You have a bad feeling about this level."
-    : danger > 4 ? "Something stirs in the dark." : "The level feels still and quiet.");
+  say(danger > 40 ? "Your torch gutters as if afraid. Something terrible waits here." : danger > 20 ? "The air is thick with menace." : danger > 10 ? "The back of your neck prickles. This place is wrong."
+    : danger > 4 ? "Something stirs in the dark." : "All is still here, and quiet, and you do not trust it.");
 }
 function takeOne(it){ if (--it.n <= 0) player.inv.splice(player.inv.indexOf(it), 1); }
 // Using an item teaches you its kind when you could tell what it did; otherwise it is marked {tried}.
@@ -610,7 +610,7 @@ function useItem(it, how, quick){
   if (how === "eat" || how === "quaff" || how === "read") sfx({ eat: "eat", quaff: "drink", read: "read" }[how]);
   if (how === "eat"){
     player.food = Math.min(15000, player.food + (K.food || 0)); takeOne(it);
-    if (K.effect) learn(it, FX[K.effect]({ K, it })); else say("That tastes good.");
+    if (K.effect) learn(it, FX[K.effect]({ K, it })); else say("That tastes good, or good enough, this far down.");
     return true;
   }
   if (how === "quaff"){ takeOne(it); learn(it, FX[K.effect]({ K, it })); return true; }
@@ -1066,10 +1066,10 @@ function everyTurn(){
   if (player.food === 0) say("You are starving!");
   if (player.food < 500 && !(player.t.paralyzed > 0) && rng.int(15) === 0){ player.t.paralyzed = 1 + rng.int(4); say("You faint from the lack of food."); disturbed = true; }
   if (player.food < 0 && player.food % 10 === 0) hurt(1, "starvation");
-  if (player.flame && lightRadius() === 0){ player.flame = null; say("The flame you carried has gone out with your light."); }
+  if (player.flame && lightRadius() === 0){ player.flame = null; say("The flame you carried has gone out with your light, and will not come again."); }
   if (player.turns % DRAIN_EVERY === 0 && player.rings){   // Morrowgloom's hunger: slow, but it never stops
     const before = townShade(player.rings); drainRings(player.rings); ringChanged();
-    if (state === "play" && townShade(player.rings) > before) say(depth ? "You feel the dark lean a little closer, far above as well as here." : "The lamps of Lanternhollow gutter, and some go out.");
+    if (state === "play" && townShade(player.rings) > before) say(depth ? "You feel the dark lean a little closer, far above as well as here." : "The lamps of Lanternhollow gutter, and some go out, and stay out.");
   }
   if (depth > 0) search(skillOf(player, "notice") / 4);   // now and then you notice something without looking
   if (player.t.poison > 0) hurt(1, "poison");
@@ -1080,7 +1080,7 @@ function everyTurn(){
   }
   if (depth === 0 && player.turns % 25 === 0){   // the sun moves; night falls; morning comes
     lightTown();
-    if (isDay() !== wasDay){ wasDay = isDay(); say(wasDay ? "The sun rises over Lanternhollow." : "Night falls, and the lamps are lit."); }
+    if (isDay() !== wasDay){ wasDay = isDay(); say(wasDay ? "The sun comes up grey over Lanternhollow's roofs." : "Night falls, and the lamplighters go round."); }
   }
   for (const k of Object.keys(TIMERS)) if (player.t[k] > 0 && --player.t[k] === 0){ say(TIMERS[k][1]); recalc(); }
   for (const it of player.inv) if (it.timeout > 0) it.timeout--;   // rods recharge
@@ -1120,7 +1120,7 @@ function die(){
   const price = soulPrice(player.lvl, player.revivals || 0);
   say("You die.");
   if (slot && player.gold >= price){ store.set(dyingKey(slot), killer); state = "dying"; stateT = 0; refreshUI(); soulDialog(price); return; }
-  if (slot) say("Calling your soul back would have cost " + price + " gold.");
+  if (slot) say("The Lamp would have called your soul back for " + price + " gold.");
   bury();
 }
 function restoreSoul(price){
@@ -1131,8 +1131,8 @@ function restoreSoul(price){
   const door = L.shops[3].door;   // you wake at the temple, beside the Eternal Lamp
   for (const d of [MW, -MW, 1, -1, MW + 1, MW - 1]){ const i = door + d; if (L.tiles[i] === T.GROUND && !monAt(i % MW, Math.floor(i / MW))){ p.x = i % MW; p.y = Math.floor(i / MW); break; } }
   updateSight(); snapView(); msgs = []; sfx("light");
-  say("You wake on the cold floor of the temple, beside the Eternal Lamp.");
-  say("Sister Ilvane: \"Not yet, delver. The Lamp held on to you, and it cost you " + price + " gold. It will cost more next time.\"");
+  say("You wake on the cold stone of the temple floor, beside the Eternal Lamp.");
+  say("Sister Ilvane: \"Not yet, delver. The Lamp held on to you, and it cost you " + price + " gold. It costs more every time, and so do I.\"");
   saveGame();
 }
 function bury(){
@@ -1610,7 +1610,7 @@ const shopPrice = (i, it) => Math.max(1, Math.round(buyPrice(it, SHOPS[i], playe
 function buy(i, it, off = 0){
   const S = SHOPS[i], price = Math.max(1, Math.round(shopPrice(i, it) * (1 - off)));
   msgs = [];
-  if (player.gold < price) return say(S.keeper + ": \"Come back when you can afford it.\"");
+  if (player.gold < price) return say(S.keeper + ": \"Come back when your purse matches your eye.\"");
   const one = { ...it, n: 1 }, got = carry(one);
   if (!got) return say("You have no room in your pack.");
   player.gold -= price; player.know.known[it.k] = true; tutNote("bought");
@@ -1620,12 +1620,12 @@ function buy(i, it, off = 0){
 function sell(i, it, more = 0){
   const S = SHOPS[i];
   msgs = [];
-  if (!shopBuys(S, it)) return say(S.keeper + ": \"I don't deal in those.\"");
+  if (!shopBuys(S, it)) return say(S.keeper + ": \"I don't deal in those. Try someone less particular.\"");
   const knew = it.id && kindKnown(ITEM[it.k], player.know);
   it.id = true; delete it.sense; player.know.known[it.k] = true;   // the keeper looks it over and tells you
   if (!knew) say("The keeper looks it over: it is " + nameOf(it, 1) + ".");
   const price = Math.floor(sellPrice(it, S, player.stats.cha) * (1 + more));
-  if (price <= 0) return say(S.keeper + ": \"That's worth nothing to me.\"");
+  if (price <= 0) return say(S.keeper + ": \"That's worth nothing to me, and less to you.\"");
   const one = { ...it, n: 1 }; takeOne(it); player.gold += price;
   const same = shops[i].stock.find(o => sameItem(o, one)); if (same) same.n++; else shops[i].stock.push(one);
   say("You sell " + nameOf(one) + " for " + price + " gold."); recalc();

@@ -157,12 +157,12 @@ const EGOS = [
 ];
 const EGO = Object.fromEntries(EGOS.map(e => [e.id, e]));
 const ARTIFACTS = [
-  { id: "embersong", name: "Embersong", base: "longsword", depth: 20, hit: 7, dam: 8, brand: "fire", res: ["fire"], light: 1, desc: "Its blade glows like a coal and hums softly." },
-  { id: "mantle", name: "the Mantle of Quiet Steps", base: "cloak", depth: 18, ac: 8, stealth: 3, desc: "Grey cloth that seems to swallow sound." },
-  { id: "stonehelm", name: "the Stonehelm of the Deep Halls", base: "greathelm", depth: 25, ac: 6, stats: { str: 2, con: 2 }, infra: 2, desc: "Carved from one block of dark stone, and yet light as a cap." },
-  { id: "firstlamp", name: "the Lantern of the First Keeper", base: "lantern", depth: 30, radius: 7, nofuel: true, desc: "Its flame never needs oil." },
-  { id: "starfall", name: "Starfall", base: "longbow", depth: 35, hit: 10, dam: 10, desc: "A bow of pale wood strung with silver." },
-  { id: "swiftband", name: "the Band of Swift Feet", base: "rspeed", depth: 45, pval: 4, freeAct: true, desc: "A plain silver ring that makes the world seem slow." }
+  { id: "embersong", name: "Embersong", base: "longsword", depth: 20, hit: 7, dam: 8, brand: "fire", res: ["fire"], light: 1, desc: "Its blade glows like a coal, and hums low, as a smith hums at the forge." },
+  { id: "mantle", name: "the Mantle of Quiet Steps", base: "cloak", depth: 18, ac: 8, stealth: 3, desc: "Grey cloth that drinks up sound as dry earth drinks rain." },
+  { id: "stonehelm", name: "the Stonehelm of the Deep Halls", base: "greathelm", depth: 25, ac: 6, stats: { str: 2, con: 2 }, infra: 2, desc: "Carved from one block of dark stone, and yet it sits as light as a cap." },
+  { id: "firstlamp", name: "the Lantern of the First Keeper", base: "lantern", depth: 30, radius: 7, nofuel: true, desc: "Its flame never needs oil, and nothing has ever put it out." },
+  { id: "starfall", name: "Starfall", base: "longbow", depth: 35, hit: 10, dam: 10, desc: "A bow of pale Greenroof wood strung with silver, truest in the dark." },
+  { id: "swiftband", name: "the Band of Swift Feet", base: "rspeed", depth: 45, pval: 4, freeAct: true, desc: "A plain silver ring. Put it on, and the world goes slow around you." }
 ];
 const ARTIFACT = Object.fromEntries(ARTIFACTS.map(a => [a.id, a]));
 

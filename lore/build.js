@@ -144,7 +144,7 @@ function render(md, page){
     }
     if (l.startsWith(">")){
       const q = []; while (i < lines.length && lines[i].startsWith(">")) q.push(lines[i++].replace(/^> ?/, ""));
-      out.push(`<blockquote>${inline(q.join(" "))}</blockquote>`); continue;
+      out.push(`<blockquote>${q.map(s => !s ? "<br><br>" : s.endsWith("\\") ? inline(s.slice(0, -1)) + "<br>" : inline(s) + " ").join("")}</blockquote>`); continue;   // a line ending in \ breaks, as in Markdown; an empty > line starts a new paragraph
     }
     if ((m = /^(- |\d+\. )/.exec(l))){
       const ordered = /\d/.test(m[1]), items = [], nums = [];   // numbered lists keep their written numbers (1, 2, 4, 5)
@@ -155,10 +155,10 @@ function render(md, page){
       out.push(`<${ordered ? "ol" : "ul"}>${items.map((t, k) => `<li${ordered ? ` value="${nums[k]}"` : ""}>${inline(t)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`); continue;
     }
     const p = []; while (i < lines.length && lines[i].trim() && !/^(#|\||>|- |\d+\. |---)/.test(lines[i])) p.push(lines[i++]);
-    const text = p.join(" "), isIntro = intro && /^\*[^*]/.test(text);
-    const para = `<p${isIntro ? ' class="intro"' : first && !isIntro ? ' class="first"' : ""}>${inline(text)}</p>`;
+    const text = p.join(" "), isIntro = intro && /^\*[^*]/.test(text), note = text.startsWith("*At the table:*");   // a note for the game's designers is no story, so it never takes the drop cap
+    const para = `<p${isIntro ? ' class="intro"' : note ? ' class="note"' : first ? ' class="first"' : ""}>${inline(text)}</p>`;
     if (isIntro) outside(para); else out.push(para);
-    if (!isIntro) first = false; intro = false;
+    if (!isIntro && !note) first = false; intro = false;
   }
   if (open) out.push("</div>");
   return out.join("\n");
