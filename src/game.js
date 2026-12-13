@@ -1526,7 +1526,7 @@ function begin(){
   player.mhp = player.hp = firstHp(player); player.mmana = player.mana = maxMana(player);
   player.rings = newRings(); player.lastLamp = true; player.flame = null; player.offerings = 0; player.flamesSold = 0; player.home = [];
   player.hot = Array(10).fill(null); player.slain = {}; player.ready = null; player.lore = Object.fromEntries(LORE_START.map(id => [id, 1]));
-  log = []; msgs = []; killer = ""; tomb = null; cr = null;
+  log = []; msgs = []; killer = ""; tomb = null; cr = null; again = null;
   state = "play"; stateT = 0;
   shops = newShops(rng, player.know); lastTown = 0; depth = 0; levels = {}; slot = newSlot; store.del(dyingKey(slot));
   newLevel(0, false, true);
@@ -1557,7 +1557,7 @@ function slotInfo(n){
 function loadGame(n){
   let g; try { g = decodeSave(store.get(slotKey(n))); } catch (e){ return noteDialog("Slot " + n, e.message); }
   ({ player, depth, L, mem, mons, floor, shops, lastTown, wasDay, turnNo, log, levels } = g);
-  rng = new RNG(g.rng); target = mons[g.target] || null; slot = n;
+  rng = new RNG(g.rng); target = mons[g.target] || null; slot = n; again = null;
   player.lore = player.lore || Object.fromEntries(LORE_START.map(id => [id, 1]));   // saves from before phase 11 have no Lore pages yet
   msgs = []; killer = ""; tomb = null; cr = null; aiming = null; pendingLevel = null; digging = null; parts = []; floats = []; shots = []; flashes = []; later = [];
   seenAt.fill(0); inFov.fill(0); audio.music(depth ? "depths" : "town");
