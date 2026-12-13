@@ -1,0 +1,200 @@
+Torchlight Dungeons • Seven-day launch
+
+──────────
+
+Start with a real encounter, then ask what players would trade for light. Use the illustrated book to bring readers into the game. Days are relative to launch. Post when you can stay to answer replies.
+
+──────────
+
+Day 1  /  Threads  /  The sleeping rat
+
+Threads/A1.jpg Threads/A2.jpg Threads/A3.jpg Threads/A4.jpg
+
+Lead with the actual game. Ask the first person who plays how far they got.
+
+“Rats were in the mines before the miners.”
+
+I wrote that line for a cave rat in Torchlight Dungeons. You can meet one 50 feet below town, asleep, two steps away.
+
+I built a turn-based dungeon crawl you can play in a browser. You’ve got a torch and time to think.
+
+Do you go around the rat or wake it up?
+
+https://dungeon.hensap.id/
+
+──────────
+
+Day 2  /  TikTok  /  Two steps away
+
+TikTok/A1.jpg TikTok/A2.jpg TikTok/A3.jpg TikTok/A4.jpg
+
+Use the four photos in order or upload A.mp4 with the dungeon soundtrack. Cover text is already on A1.
+
+The cave rat is asleep. I’m two steps away. What’s my move?
+
+I made Torchlight Dungeons, a turn-based browser RPG. The first slide is gameplay. The rest is from the illustrated lore.
+
+Play at dungeon.hensap.id
+
+#Roguelike #IndieGame #PixelArt
+
+──────────
+
+Day 3  /  Reddit  /  Feedback on the first descent
+
+Reddit/01-Cave-rat.jpg Reddit/02-Ring-of-Stone.jpg Reddit/03-Sister-Ilvane.jpg
+
+Choose one roguelike or browser-game community that allows developer posts. Check its current rules for flair, links and AI-assisted artwork. Use a feedback thread if required. If links or galleries are restricted, follow that format and remove the screenshot line if needed.
+
+Title
+I made a browser roguelike where you can sell the light keeping your town safe
+
+Body
+I’m the developer of Torchlight Dungeons, a turn-based dungeon crawl inspired by Moria. You start in Lanternhollow with a torch, a few supplies and a staircase down.
+
+One choice I’d like feedback on is what to do with a burning shrine. Take its flame and the whole ring gets dimmer. Get it back to town with your light still burning and the Lantern Guild will pay 300 gold for a flame from the first ring. Lose enough light across the dungeon and the lamps in town fail at night.
+
+I’m curious how clearly that comes across on a first run. If you find a shrine, what did you expect to happen when you took the flame? If you turned back before then, what sent you home?
+
+Play in your browser: https://dungeon.hensap.id/
+Illustrated lore: https://dungeon.hensap.id/lore/
+
+The screenshots show a cave rat at 50 ft, the Ring of Stone lore entry and the opening tutorial. Saves stay in your browser.
+
+──────────
+
+Day 4  /  Threads  /  The price of a flame
+
+Threads/B1.jpg Threads/B2.jpg Threads/B3.jpg Threads/B4.jpg
+
+Invite people to name a price. Follow up with the fact that deeper rings pay more.
+
+The Lantern Guild will give you 300 gold for a flame from the Ring of Stone.
+
+The catch? The moment you take it, the ring gets darker. Take enough light out of the dungeon and the lamps in town start going out at night.
+
+I put that trade in Torchlight Dungeons. I’m curious what your price would be.
+
+Would you take the 300?
+
+https://dungeon.hensap.id/
+
+──────────
+
+Day 6  /  TikTok  /  The offer
+
+TikTok/B1.jpg TikTok/B2.jpg TikTok/B3.jpg TikTok/B4.jpg
+
+Use the four photos or B.mp4 with the town soundtrack. Use B1 as the cover. Ask what players would spend the gold on.
+
+Would you take 300 gold if it meant making the dungeon darker?
+
+In my game, the guild pays you back in town. The light starts fading the moment you take the flame.
+
+Torchlight Dungeons • dungeon.hensap.id
+
+#DungeonCrawler #IndieRPG #GameDev
+
+──────────
+
+Day 7  /  Threads  /  The illustrated world
+
+Poster.png
+
+Use the illustrated poster. Label it as AI-assisted promotional art where appropriate. Reply with the play link for readers who want to try the game.
+
+The first time you reach the Ring of Stone in Torchlight Dungeons, a page opens in your Lore tab.
+
+You can also read the whole illustrated book without going down a single stair.
+
+I’d start with the bestiary. Even the cave rat gets a line.
+
+https://dungeon.hensap.id/lore/
+
+──────────
+
+After 24 hours and again on day 7, record views, replies and reported first-run depths for each post. Count replies that describe a run separately from hypothetical votes. Compare the two hooks within each platform, using the same time window and format. On TikTok also compare watch time for videos, or saves for photo posts. Treat replies as player feedback, not a count of game starts.
+
+──────────
+
+Image descriptions
+
+──────────
+
+Threads/A1.jpg — Gameplay at 50 feet. A torchbearer stands two squares from a sleeping cave rat.
+
+──────────
+
+Threads/A2.jpg — An ink illustration of three rodents among mine timbers. Rats were in the mines before the miners.
+
+──────────
+
+Threads/A3.jpg — Pillars and mine bridges surround the Ring of Stone shrine. Reaching the ring opens its story.
+
+──────────
+
+Threads/A4.jpg — A tiny light faces the many eyes of Morrowgloom, the Lantern-Eater, at 2,500 feet.
+
+──────────
+
+TikTok/A1.jpg — Gameplay at 50 feet. A torchbearer stands two squares from a sleeping cave rat.
+
+──────────
+
+TikTok/A2.jpg — An ink illustration of three rodents among mine timbers. Rats were in the mines before the miners.
+
+──────────
+
+TikTok/A3.jpg — Pillars and mine bridges surround the Ring of Stone shrine. Reaching the ring opens its story.
+
+──────────
+
+TikTok/A4.jpg — A tiny light faces the many eyes of Morrowgloom, the Lantern-Eater, at 2,500 feet.
+
+──────────
+
+Reddit/01-Cave-rat.jpg — A cave rat is targeted two squares from the player. The character panel shows a level-one human Sellsword.
+
+──────────
+
+Reddit/02-Ring-of-Stone.jpg — The unlocked Ring of Stone page appears over the game, with a drawing of the halls and mine tunnels.
+
+──────────
+
+Reddit/03-Sister-Ilvane.jpg — Sister Ilvane welcomes a new adventurer to Lanternhollow and offers guidance.
+
+──────────
+
+Threads/B1.jpg — A robed keeper stands beside a flame. A Ring of Stone flame sells for 300 gold.
+
+──────────
+
+Threads/B2.jpg — Odda at the General Store. Taking the flame dims its ring.
+
+──────────
+
+Threads/B3.jpg — Lanternhollow at dusk. If enough light is lost, the lamps fail at night.
+
+──────────
+
+Threads/B4.jpg — The Ring of Stone. Spend a flask of oil to relight a shrine, or keep it for yourself?
+
+──────────
+
+TikTok/B1.jpg — A robed keeper stands beside a flame. A Ring of Stone flame sells for 300 gold.
+
+──────────
+
+TikTok/B2.jpg — Odda at the General Store. Taking the flame dims its ring.
+
+──────────
+
+TikTok/B3.jpg — Lanternhollow at dusk. If enough light is lost, the lamps fail at night.
+
+──────────
+
+TikTok/B4.jpg — The Ring of Stone. Spend a flask of oil to relight a shrine, or keep it for yourself?
+
+──────────
+
+Poster.png — A torchbearer crosses a cavern toward a luminous shrine beneath the title Torchlight Dungeons. What would you sell the light for? dungeon.hensap.id
