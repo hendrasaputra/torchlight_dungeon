@@ -101,7 +101,7 @@ him. Neither has forgiven the other, and both tell the story.
 below, is said to be her mother.
 
 ### Varn the Flayer (500 ft)
-*"A brigand chief who collects ears, and keeps them on a string."* He was a delver of the Free Companies once, and gave up going down for
+*"A brigand chief who collects ears, and keeps them on a string."* He was a sellsword of the Free Companies once, and gave up going down for
 treasure when he worked out that delvers coming up carry more of it.
 
 ### The Lantern Thief (550 ft)

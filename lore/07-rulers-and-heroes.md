@@ -66,7 +66,7 @@ Keepers, and the **skeleton knights** were the Marrow Guard.
 These are the names behind the six artifacts, and the stories delvers tell over their cups at the Last Lamp inn.
 
 - **Ithrel Silverstring**, Sylvan archer (around 1150 BH). She strung **Starfall** with silver drawn from starlight
-  caught in a Greenroof bowl, and shot a shade off the walls of the Ring of Stone from three hundred paces. Every
+  caught in a Sylvan bowl, and shot a shade off the walls of the Ring of Stone from three hundred paces. Every
   generation of Sylvan archers that comes to Lanternhollow comes because of her promise.
 - **Dame Orsolya Vell**, Oathknight (around 300 BH). She bore **Embersong**, forged for the Order by the Ashborn at the
   Anvil of the Pact, into the Ring of Rest after the Fall, and cut her way to the tomb of Aldren the Kindler to relight

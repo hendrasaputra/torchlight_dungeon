@@ -31,7 +31,7 @@ half a heart. A stunned caster fails far more often, for a ringing head can hold
 
 | Book | Written | Notes |
 |---|---|---|
-| *Book of First Sparks* | ~1700 BH, by the Collegium's founders | Spark, sensing and stepping. Every Arcanist's first book, unchanged in two thousand years save for the jokes in the margins, which get worse. |
+| *Book of First Sparks* | ~1700 BH, by the Collegium's founders | Spark, sensing and stepping. Every Arcanist's first book, unchanged in nearly three thousand years save for the jokes in the margins, which get worse. |
 | *Book of Hidden Ways* | ~1400 BH | Frost, slumber, knowing, and *Melt Stone*, which the Stonekin count a war crime. |
 | *Book of Storm and Frost* | ~1100 BH, by the Collegium's battle-mages | Written for the war with the hill clans in the Long Dusk, and so it is mostly about killing things from a long way off. |
 | *Book of Deep Sorcery* | ~420 BH, author unknown | *Unravel*, *Mana Storm*, *Shake the Earth*. The Collegium denies writing it. Some say Duke Ashvane left a copy at court, as a gift. |

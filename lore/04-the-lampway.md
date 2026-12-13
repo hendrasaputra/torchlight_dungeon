@@ -20,7 +20,8 @@ first Keepers knew one thing of Morrowgloom, and they built on it as masons buil
 dark, and through light it cannot rise. So they dug down towards it and lit the way behind them, ring under ring.
 Each ring is a level of corridors and chambers joined into a circuit of **lamp-shrines**, and while every lamp in a
 ring burns, the dark below that ring cannot climb past it. Five rings, one above another, held Morrowgloom at the
-bottom of the world for a thousand years. A sixth, meant to close the cage from below, was begun and never finished.
+bottom of the world for more than a thousand years, until the oil ran short. A sixth, meant to close the cage from
+below, was begun and never finished.
 Nor were the Keepers the first to dig there. Far below their work lies an older ring, lit by unknown hands before
 Caedra was born.
 
@@ -33,14 +34,14 @@ hole, called it **the Hollow**. Delvers today call all of it **the Deep**, when 
   the top ring: dressed blocks, flagstone floors, and doors that shut as a door ought. Cragborn hauled the stone out,
   and some of the biggest corridors are said to have been cut Cragborn-wide for their sake.
 - **Lighting.** Every chamber the Keepers meant to hold was a shrine with a lamp. **Lit rooms** are shrines whose
-  lamps still burn after two thousand years, fed by the glow crystal set into their walls.
+  lamps still burn after three thousand years and more, fed by the glow crystal set into their walls.
 - **Hidden ways.** Lamplighters had to reach every shrine without crossing the open halls, so the masons built
   **secret doors** and narrow lamplighters' passages behind the walls, and told no one but the lamplighters.
 - **Locks and seals.** Shrine doors were locked against looters. After the Fall, delvers and monsters jammed and
   barred a great many of them, and a stuck door in the Deep has usually been stuck by someone in a hurry.
 - **Wards.** The Keepers and the Collegium set runes in the floors to guard the lamps: **fire runes** against
   thieves, **wandering runes** that sent intruders back to the surface, **summoning runes** that called guardians.
-  Two thousand years on, the runes still work, but they have long forgotten whom they were meant to protect. Most
+  Three thousand years on, the runes still work, but they have long forgotten whom they were meant to protect. Most
   other traps (pits, darts, needles, gas vents, loose ceilings, alarm plates) were laid much later, by kobolds,
   goblins, brigands and frightened miners, and are cruder for it.
 - **Shifting.** No delver ever finds the same passages twice. The Keepers' records say the rings were built to a
@@ -57,8 +58,8 @@ visitors.
 
 ## The mines
 
-The miners of Lanternhollow came two thousand years later, for **glow crystals**: lamplight that has burned so long
-in one place that it has set into the stone around it. A glow crystal never goes out, and so it was the most
+The miners of Lanternhollow came some two and a half thousand years later, for **glow crystals**: lamplight that has
+burned so long in one place that it has set into the stone around it. A glow crystal never goes out, and so it was the most
 valuable light in the world, and men will dig a long way for that.
 
 The miners did not know what they were digging. Every crystal they cut from a shrine wall took a little light out

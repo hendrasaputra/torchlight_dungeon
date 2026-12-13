@@ -28,7 +28,7 @@ wrote it down, and every people tells it its own way, each sure the others have 
 | ~2400 BH | The **Ring of Stone**, the topmost, and the **Ring of Roots**, among the drowned caverns, are finished. |
 | ~2300 BH | The **Ring of Rest** is cut. The Order's dead are laid in it, each with a lamp, as wardens who keep watch even in death. |
 | ~2200 BH | The **Pact of the Forge.** The Ashborn agree to keep the deep fires of the **Ring of Forges** burning as a wall of heat and light. The Ember Queen allows it, at a price no one wrote down, and no one since has dared to ask her. |
-| ~2120 BH | The **Ring of Glass** is grown, not cut: Tinkerling glassmakers and Arcanists of the young Collegium raise walls of crystal that hold light, right over Morrowgloom. |
+| ~2120 BH | The **Ring of Glass** is grown, not cut: Tinkerling glassmakers and the first Arcanists, star-scholars whose heirs will not found a Collegium for four hundred years yet, raise walls of crystal that hold light, right over Morrowgloom. |
 | ~2110 BH | Digging below the Ring of Glass, the Keepers see a faint light in the rock far beneath the Pit: the **Elder Ring**. So they learn that someone caged the dark before them. |
 | ~2100 BH | **The Sealing.** Caedra, old now, carries her lantern down to the Ring of Glass, lighting every ring on the way. She does not come back up. The Breath stops. |
 
@@ -62,7 +62,7 @@ wrote it down, and every people tells it its own way, each sure the others have 
 
 | When | What happened |
 |---|---|
-| 0 YH | **Lanternhollow is founded.** Prospectors led by **Marla Tunnick** find **glow crystals** in old Stonekin workings beneath the ruins: stones that shine of themselves and never go out. They do not know that the crystals are the Lampway's own lamplight, set into the stone over two thousand years. They hang lanterns in the ruined hollow to work by, and the camp takes its name from them. |
+| 0 YH | **Lanternhollow is founded.** Prospectors led by **Marla Tunnick** find **glow crystals** in old Stonekin workings beneath the ruins: stones that shine of themselves and never go out. They do not know that the crystals are the Lampway's own lamplight, set into the stone over some two and a half thousand years. They hang lanterns in the ruined hollow to work by, and the camp takes its name from them. |
 | 3 YH | The Hollow Gate is found and forced open. Miners begin working the **Ring of Stone**, which they call "the upper workings". |
 | 40–600 YH | **The Glow Rush.** Lanternhollow grows from a camp into a walled town. The Stonekin come back to their old halls; the Burrowfolk dig a warren under the town; the Tinkerlings set up the Lantern Guild and cut glow crystals into lamps that are sold the world over. |
 | 112 YH | The **Blue Door** opens, the first magic shop in Lanternhollow, kept ever since by someone called Maelis (no one is sure it is the same Maelis, and no one has asked twice). |
