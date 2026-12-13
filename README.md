@@ -24,7 +24,8 @@ Play it at [dungeon.hensap.id](https://dungeon.hensap.id), and read the lore of 
 - A first game that teaches itself: Sister Ilvane walks a new delver through their first trip, step by step, and
   experienced players skip it with one key.
 - The world's lore in the game: a Lore tab that fills as you reach each ring of the Lampway, meet the named, find
-  artifacts and read lore books found below.
+  artifacts and read lore books found below. The lore and the game's flavour are told like an old chronicle, with
+  the dry humour of the world's own people.
 - Hunger, bleeding, stuns and hallucination; 16 hidden traps; secret, locked and stuck doors; rubble and veins
   of magma and quartz to dig, some with gold; a feeling for each level's danger.
 - A character panel, item cards, a hotbar, a minimap. Play with the keyboard, the mouse or touch.
@@ -69,6 +70,7 @@ Moria's own letter keys and the roguelike set are in the menu (Keys), as is Deta
 - `cartridges/` holds the cover art and its prompt.
 - `lore/` holds the world's lore as Markdown; `lore/build.js` (run by `./build.sh`) turns it into the rulebook-style
   pages, with stat blocks from the game's data and the illustrations from `lore/art/` (web copies in `lore/art/web/`).
+  `lore/VOICE.md` is how the lore and the game's flavour text are written.
 
 Everything is saved in the browser's localStorage under `torchlightDungeons.v1.`: three character slots, keys,
 panel, detail, sound, options, whether the tutorial was done, high scores with character dumps, and monster recall. Nothing is sent anywhere. The game saves itself

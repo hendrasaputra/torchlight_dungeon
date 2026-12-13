@@ -39,6 +39,13 @@ town's thresholds) and the balance from town to boss. Saves are at version 3 (ve
 `audio/torch-sfx.py`, run it, then `./build.sh`), making the pixel-art cover from `cartridges/PROMPT.md`, and
 playing a full game from the town to the boss to tune the balance.
 
+**The voice.** The lore and every line of flavour in the game (monsters, items, spells, peoples, shopkeepers, level
+feelings, Lore pages, Sister Ilvane, the endings) were retold in December 2026 as an old chronicle, with the dry
+humour of the world's own people; `lore/VOICE.md` is the guide, so write anything new to match it. Keys, menus,
+options and combat log lines stay plain. In the lore Markdown, notes about the game go on their own
+`*At the table:*` lines, which the lore pages set apart in smaller type. A fact changed in one place (the lore,
+`src/lore.js`, the game's data) must change in the others too.
+
 Saves are versioned (`SAVE_VERSION` in `src/save.js`). Any change to what a save holds (a new field the game needs, a
 renamed item or monster id, a new flavoured item kind, which old saves have no flavour for) needs the version raised
 and a step in `MIGRATIONS`, with an old save kept in `tests/torch.js` to prove it still loads.
