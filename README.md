@@ -70,7 +70,7 @@ Moria's own letter keys and the roguelike set are in the menu (Keys), as is Deta
 - `cartridges/` holds the cover art and its prompt.
 - `lore/` holds the world's lore as Markdown; `lore/build.js` (run by `./build.sh`) turns it into the rulebook-style
   pages, with stat blocks from the game's data and the illustrations from `lore/art/` (web copies in `lore/art/web/`).
-  `lore/VOICE.md` is how the lore and the game's flavour text are written, and `lore/DECISIONS.md` keeps the lore's settled and open questions (neither is a lore page).
+  `lore/VOICE.md` is how the lore and the game's flavour text are written, and `lore/DECISIONS.md` keeps the lore's ground rules and its settled and open questions (neither is a lore page).
 
 Everything is saved in the browser's localStorage under `torchlightDungeons.v1.`: three character slots, keys,
 panel, detail, sound, options, whether the tutorial was done, high scores with character dumps, and monster recall. Nothing is sent anywhere. The game saves itself

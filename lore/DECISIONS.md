@@ -1,6 +1,17 @@
 # Lore decisions
 
-Notes for whoever writes the lore, kept out of the lore pages: questions the lore has settled, and the ones still open.
+Notes for whoever writes the lore, kept out of the lore pages: the ground rules, the questions the lore has settled, and the ones still open.
+
+## Ground rules for the lore
+
+- **All of it is original.** As with the game (see "Licence" in [TORCHLIGHT_PLAN.md](../TORCHLIGHT_PLAN.md)),
+  every name, place, creature and plot is our own. In particular, the dungeon is *not* a mine whose diggers went too
+  deep and woke an ancient fire-demon. Here the dark was already down there, and the dungeon was built to hold it.
+- **The game is canon first.** If the lore and the game disagree, the game wins until someone changes the game.
+  Depths are given in feet, as the game shows them (one level is 50 ft).
+- **One theme ties it together: light is borrowed.** All light in the world is carried from one first flame, and
+  everything that lives in the dark either hungers for it, hides from it, or guards it.
+- **Leave room.** A legend can be wrong. Where sources disagree, say so; that is what keeps a world feeling old.
 
 ## Settled
 
